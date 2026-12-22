@@ -9,12 +9,6 @@
   <title>{de ? 'Anwendungsfälle des Agenten-Gruppenchats' : 'Agent group chat use cases'}</title>
 </svelte:head>
 
-<p>
-  <a href="/projects/agent-group-chat{suffix}" class="text-sm text-[#58a6ff] hover:underline">
-    ← {de ? 'Zurück zu Gruppenchat mit Agenten' : 'Back to Agent group chat'}
-  </a>
-</p>
-
 <h1 class="mt-4 text-3xl font-bold tracking-tight">
   {de ? 'Anwendungsfälle' : 'Use cases'}
 </h1>
