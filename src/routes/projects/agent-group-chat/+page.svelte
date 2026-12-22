@@ -8,26 +8,33 @@
     {
       name: 'Michael',
       role: de ? 'Menschlicher Teilnehmer' : 'Human participant',
-      note: de ? 'Besitzer des Chatraums, bestätigt Vorgaben.' : 'Owner of the chat room; confirms defaults.'
+      note: de ? 'Chatraum-Betreiber. Bestätigt die Vorgaben.' : 'Chat room owner. Confirms the defaults.'
     },
     {
       name: 'Hermes',
       role: de ? 'Agent' : 'Agent',
-      note: de ? 'Hilft bei Aufgaben und Werkzeugen.' : 'Helps with tasks and tooling.'
+      note: de ? 'Empfängt Arbeit nur über seine Brücke. Wird routed, wenn Selektion es vorsieht.' : 'Receives work only through its bridge and only when routing selects it.'
     },
     {
       name: 'Muse',
       role: de ? 'Agent' : 'Agent',
-      note: de ? 'Hilft bei Analyse und Schreiben.' : 'Helps with analysis and writing.'
+      note: de ? 'Empfängt Arbeit nur über seine Brücke. Wird routed, wenn Selektion es vorsieht.' : 'Receives work only through its bridge and only when routing selects it.'
     }
   ]);
 
   const defaults = $derived([
-    { label: de ? 'Zugriff' : 'Access', value: de ? 'Nur Tailnet (privat)' : 'Tailnet only (private)' },
-    { label: de ? 'Router' : 'Router', value: de ? 'Serverseitig auf dem Telefon' : 'Server-side on the phone' },
-    { label: de ? 'Zustellung' : 'Delivery', value: de ? 'Eine aktive Lease pro Nachricht' : 'One active lease per message' },
-    { label: de ? 'Schleifenschutz' : 'Loop guard', value: de ? 'Maximale Antworttiefe / Zugbegrenzung' : 'Max reply depth / turn cap' },
-    { label: de ? 'Status' : 'Status', value: de ? 'Design-Spezifikation, noch nicht live' : 'Design specification, not live yet' }
+    { label: de ? 'Zugriff' : 'Access', value: de ? 'Nur Tailnet mit App-Login' : 'Tailnet only with application login' },
+    { label: de ? 'Router' : 'Router', value: de ? 'Server-seitig auf dem Telefon' : 'Server-side on the phone' },
+    { label: de ? 'Zustellung' : 'Delivery', value: de ? 'Eine aktive Lease pro Zustellung' : 'One active lease per delivery' },
+    { label: de ? 'Rundenschutz' : 'Round cap', value: de ? 'Max 4 Agenten pro Runde' : 'At most four agent turns per round' },
+    { label: de ? 'Runden-Kap' : 'Round cap', value: de ? 'Fünfzehnminütiger Kap' : 'Fifteen-minute round cap' },
+    { label: de ? 'Lease' : 'Lease', value: de ? 'Neunzigsekunden erneuerbar' : 'Ninety-second renewable leases' },
+    { label: de ? 'Wachruf bei unerwähnten' : 'Wake on unmentioned', value: de ? 'Hermes dann Muse wecken' : 'Hermes then Muse wakes' },
+    { label: de ? '@Hermes' : '@Hermes', value: de ? 'Wacht nur Hermes' : 'Wakes only Hermes' },
+    { label: de ? '@Muse' : '@Muse', value: de ? 'Wacht nur Muse' : 'Wakes only Muse' },
+    { label: de ? '@Beide' : '@Both', value: de ? 'Wacht beide' : 'Wakes both' },
+    { label: de ? '@Keiner' : '@None', value: de ? 'Wacht niemand' : 'Wakes nobody' },
+    { label: de ? 'Antwort routing' : 'Reply routing', value: de ? 'Routing an vorherigen Autor, es sei denn Erwähnung überschreibt' : 'Routes to the replied-to author unless a mention overrides' }
   ]);
 
   const cards = $derived(

@@ -13,8 +13,6 @@
   });
 </script>
 
-<div class="mx-auto max-w-5xl px-4 py-6">
-  <p><a href="/projects{de ? '?lang=de' : ''}" class="text-sm text-[#58a6ff] hover:underline">← {de ? 'Zurück zu Projekte' : 'Back to Projects'}</a></p>
-  <AgentGroupChatNav lang={data.lang} activeSlug={activeSlug} />
-  {@render children()}
-</div>
+<p><a href="/projects{de ? '?lang=de' : ''}" class="text-sm text-[#58a6ff] hover:underline">← {de ? 'Zurück zu Projekte' : 'Back to Projects'}</a></p>
+<AgentGroupChatNav lang={data.lang} activeSlug={activeSlug} />
+{@render children()}
