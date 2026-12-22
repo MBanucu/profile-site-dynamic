@@ -199,21 +199,6 @@
     </defs>
 
     <!-- Containers -->
-    <!-- Public website: same phone, served through Funnel, greyed, no connection to the private chat -->
-    <g>
-      <rect x="880" y="830" width="300" height="130" rx="14" fill="none" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="6 5" opacity="0.75" />
-      <text x="896" y="854" class="container-title muted">{de ? 'Öffentliche Website' : 'Public website'}</text>
-      <rect x="896" y="864" width="268" height="32" rx="8" fill="var(--card)" stroke="var(--line)" opacity="0.75" />
-      <text x="1030" y="885" text-anchor="middle" class="block-label muted">Tailscale Funnel</text>
-      <rect x="896" y="902" width="268" height="32" rx="8" fill="var(--card)" stroke="var(--line)" opacity="0.75" />
-      <text x="1030" y="923" text-anchor="middle" class="block-label muted">
-        {de ? 'Öffentliche Seiten & diese Spez.' : 'Public pages & this spec'}
-      </text>
-      <text x="1030" y="950" text-anchor="middle" class="tiny muted">
-        {de ? 'kein Pfeil zum privaten Chat' : 'no arrow to the private chat'}
-      </text>
-    </g>
-
     <!-- Tailnet: L-shaped boundary around Michael's device and the phone -->
     <path
       d="M 8 182 L 1212 182 L 1212 988 L 350 988 L 350 640 L 8 640 Z"
@@ -232,6 +217,21 @@
     <rect x="366" y="230" width="834" height="744" rx="14" fill="color-mix(in srgb, var(--card) 45%, transparent)" stroke="var(--line)" stroke-width="1.5" />
     <text x="384" y="262" class="container-title">{de ? 'Telefon · Termux (privat)' : 'Phone · Termux (private)'}</text>
 
+    <!-- Public website: same phone, reached publicly through Funnel (not tailnet-only); drawn after the phone so its fill does not paint over it -->
+    <g>
+      <rect x="880" y="830" width="300" height="130" rx="14" fill="none" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="6 5" opacity="0.75" />
+      <text x="896" y="854" class="container-title muted">{de ? 'Öffentliche Website (selbes Telefon, über Funnel)' : 'Public website (same phone, via Funnel)'}</text>
+      <rect x="896" y="864" width="268" height="32" rx="8" fill="var(--card)" stroke="var(--line)" opacity="0.75" />
+      <text x="1030" y="885" text-anchor="middle" class="block-label muted">Tailscale Funnel</text>
+      <rect x="896" y="902" width="268" height="32" rx="8" fill="var(--card)" stroke="var(--line)" opacity="0.75" />
+      <text x="1030" y="923" text-anchor="middle" class="block-label muted">
+        {de ? 'Öffentliche Seiten & diese Spez.' : 'Public pages & this spec'}
+      </text>
+      <text x="1030" y="950" text-anchor="middle" class="tiny muted">
+        {de ? 'kein Pfeil zum privaten Chat' : 'no arrow to the private chat'}
+      </text>
+    </g>
+
     <!-- Muse side chat: outside the phone and outside the tailnet -->
     <rect x="16" y="668" width="300" height="280" rx="12" fill="color-mix(in srgb, var(--card) 45%, transparent)" stroke="var(--line)" stroke-width="1.5" stroke-dasharray="6 5" />
     {#if de}
@@ -243,7 +243,7 @@
 
     <!-- Chat service container block and its router sub-block -->
     <g>
-      <rect x="576" y="440" width="360" height="220" rx="12" class={isBlockHot('chat-service') ? 'block-rect active' : 'block-rect'} />
+      <rect x="576" y="440" width="360" height="220" rx="12" class={isBlockHot('chat-service') ? 'block-rect active-border' : 'block-rect'} />
       <text x="594" y="470" class="block-label strong" text-anchor="start">{de ? 'Chat-Dienst' : 'Chat service'}</text>
       <rect x="600" y="500" width="312" height="130" rx="10" fill="var(--bg)" stroke="var(--line)" stroke-width="1.2" />
       <text x="756" y="548" text-anchor="middle" class="block-label strong">{de ? 'Router & Runden-Engine' : 'Router & round engine'}</text>
@@ -336,6 +336,11 @@
   }
   .block-rect.active {
     fill: color-mix(in srgb, #f0883e 16%, var(--card));
+    stroke: #f0883e;
+    stroke-width: 2.5;
+  }
+  .block-rect.active-border {
+    fill: var(--card);
     stroke: #f0883e;
     stroke-width: 2.5;
   }
