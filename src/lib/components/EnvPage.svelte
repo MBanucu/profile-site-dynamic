@@ -85,6 +85,10 @@
   .env-content :global(.pill:hover) { border-color: #58a6ff; }
   .env-content :global(img) { max-width: 100%; height: auto; border-radius: 8px; }
   .env-content :global(svg) { max-width: 100%; height: auto; }
+  @media (max-width: 700px) {
+    .env-content { overflow-x: auto; }
+    .env-content :global(svg) { min-width: 640px; }
+  }
   .env-content :global(code) { font-family: ui-monospace, Menlo, monospace; overflow-wrap: anywhere; }
   .env-content :global(pre) { overflow-x: auto; }
   .env-content :global(table) { border-collapse: collapse; }

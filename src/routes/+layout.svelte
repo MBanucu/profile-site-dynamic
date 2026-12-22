@@ -61,9 +61,6 @@
         <span class="grid h-8 w-8 place-items-center rounded-lg bg-[#1f6feb] text-sm text-white">MB</span>
         <span class="hidden sm:inline">Michael Banucu</span>
       </a>
-      <span class="hidden rounded-full border border-[#f0883e] px-2 py-0.5 text-xs whitespace-nowrap text-[#f0883e] md:inline">
-        {de ? 'dynamischer Prototyp' : 'dynamic prototype'}
-      </span>
 
       <nav aria-label={de ? 'Hauptnavigation' : 'Main navigation'} class="ml-auto hidden items-center gap-1 lg:flex">
         {#each NAV as item (item.href)}

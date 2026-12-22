@@ -63,10 +63,10 @@
   {/each}
 </div>
 
-<svg
+<div class="overflow-x-auto"><svg
   viewBox="0 0 {W} {height}" role="img"
   aria-label={de ? 'Zeitleiste von Beruf, Ausbildung und Projekten' : 'Timeline of work, education, and projects'}
-  class="mt-5 block h-auto w-full rounded-xl border border-[var(--line)] bg-[var(--card)] transition-all duration-300"
+  class="mt-5 block h-auto w-full min-w-[720px] sm:min-w-0 rounded-xl border border-[var(--line)] bg-[var(--card)] transition-all duration-300"
   font-family="system-ui, sans-serif"
 >
   <text x={LEFT} y="24" fill={COLORS.work} font-size="13" font-weight="700">■ {de ? 'Beruf' : 'Work'}</text>
@@ -90,4 +90,4 @@
       <text x={tx} y={y + 15} fill={inside ? '#fff' : '#c9d6e3'} font-size="12" font-weight="600" stroke="var(--card)" stroke-width="3" paint-order="stroke">{item.label}</text>
     </a>
   {/each}
-</svg>
+</svg></div>
