@@ -15,13 +15,6 @@ export interface TestItem {
   detail: Bi;
 }
 
-export interface FlowStep {
-  n: number;
-  from: string;
-  to: string;
-  label: Bi;
-}
-
 export const DEFAULTS: DecisionItem[] = [
   {
     id: 'unmentioned',
@@ -65,10 +58,10 @@ export const DEFAULTS: DecisionItem[] = [
   },
   {
     id: 'turns',
-    title: { en: 'Four agent turns per round', de: 'Vier Agenten-Turns pro Runde' },
+    title: { en: 'Four agent turns per round', de: 'Vier Züge pro Runde' },
     detail: {
       en: 'A round has at most four agent turns. This caps the handoff budget.',
-      de: 'Eine Runde hat höchstens vier Agenten-Turns. Das begrenzt das Übergabe-Budget.'
+      de: 'Eine Runde hat höchstens vier Züge. Das begrenzt das Übergabe-Budget.'
     }
   },
   {
@@ -76,7 +69,7 @@ export const DEFAULTS: DecisionItem[] = [
     title: { en: 'Fifteen-minute round cap', de: 'Fünfzehn-Minuten-Grenze pro Runde' },
     detail: {
       en: 'A round stops after fifteen minutes, even if turns remain.',
-      de: 'Eine Runde endet nach fünfzehn Minuten, auch wenn Turns übrig sind.'
+      de: 'Eine Runde endet nach fünfzehn Minuten, auch wenn Züge übrig sind.'
     }
   },
   {
@@ -134,7 +127,7 @@ export const MVP: DecisionItem[] = [
   {
     id: 'rounds',
     title: { en: 'Sequential rounds', de: 'Sequenzielle Runden' },
-    detail: { en: 'One round runs at a time, with a fixed turn order.', de: 'Eine Runde läuft zur Zeit, mit fester Turn-Reihenfolge.' }
+    detail: { en: 'One round runs at a time, with a fixed turn order.',       de: 'Eine Runde läuft zur Zeit, mit fester Zug-Reihenfolge.' }
   },
   {
     id: 'leases-mvp',
@@ -342,7 +335,7 @@ export const TESTS: TestItem[] = [
     title: { en: 'Handoff budget', de: 'Übergabe-Budget' },
     detail: {
       en: 'A round stops after four agent turns or fifteen minutes, whichever comes first.',
-      de: 'Eine Runde endet nach vier Agenten-Turns oder fünfzehn Minuten, je nachdem, was zuerst eintritt.'
+      de: 'Eine Runde endet nach vier Zügen oder fünfzehn Minuten, je nachdem, was zuerst eintritt.'
     }
   },
   {
@@ -350,15 +343,15 @@ export const TESTS: TestItem[] = [
     title: { en: 'Stop behavior', de: 'Stopp-Verhalten' },
     detail: {
       en: 'Stop ends the current round. No further agent turn starts after stop.',
-      de: 'Stopp beendet die laufende Runde. Nach dem Stopp startet kein weiterer Agenten-Turn.'
+      de: 'Stopp beendet die laufende Runde. Nach dem Stopp startet kein weiterer Zug.'
     }
   },
   {
     id: 'crash',
     title: { en: 'Crash redelivery', de: 'Erneute Zustellung nach Absturz' },
     detail: {
-      en: 'If a bridge dies mid-delivery, the lease expires and the message is delivered again exactly once.',
-      de: 'Stirbt eine Bridge während der Zustellung, läuft die Lease ab und die Nachricht wird genau einmal erneut zugestellt.'
+      en: 'If a bridge dies mid-delivery, the lease expires and the delivery is retried. The idempotency key makes the retry return the existing result, so only one visible message appears.',
+      de: 'Stirbt eine Bridge während der Zustellung, läuft die Lease ab und die Zustellung wird beim erneuten Versuch wiederholt. Der Idempotenzschlüssel sorgt dafür, dass der erneute Versuch das vorhandene Ergebnis zurückgibt, sodass nur eine sichtbare Nachricht erscheint.'
     }
   },
   {
@@ -408,38 +401,5 @@ export const TESTS: TestItem[] = [
       en: 'After a phone reboot, the chat service and bridges come back and pending work resumes.',
       de: 'Nach einem Handy-Neustart kommen Chat-Dienst und Bridges zurück und offene Arbeit läuft weiter.'
     }
-  }
-];
-
-export const FLOW: FlowStep[] = [
-  {
-    n: 1,
-    from: 'Michael',
-    to: 'Chat server',
-    label: { en: 'Michael sends a message with a structured mention.', de: 'Michael sendet eine Nachricht mit strukturierter Erwähnung.' }
-  },
-  {
-    n: 2,
-    from: 'Chat server',
-    to: 'SQLite',
-    label: { en: 'The server stores the message and reads the mentions.', de: 'Der Server speichert die Nachricht und liest die Erwähnungen.' }
-  },
-  {
-    n: 3,
-    from: 'Chat server',
-    to: 'Bridge',
-    label: { en: 'The server gives the next agent turn a ninety-second lease.', de: 'Der Server gibt dem nächsten Agenten-Turn eine Lease von neunzig Sekunden.' }
-  },
-  {
-    n: 4,
-    from: 'Bridge',
-    to: 'Agent',
-    label: { en: 'The bridge delivers the turn to Hermes or Muse.', de: 'Die Bridge übergibt den Turn an Hermes oder Muse.' }
-  },
-  {
-    n: 5,
-    from: 'Agent',
-    to: 'Chat server',
-    label: { en: 'The agent replies with a scoped token. The server applies the round cap.', de: 'Der Agent antwortet mit begrenztem Token. Der Server setzt die Rundengrenze durch.' }
   }
 ];

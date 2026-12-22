@@ -6,31 +6,24 @@
     SECURITY,
     OPERATIONS,
     TESTS,
-    FLOW,
     type Bi
   } from '../../../../lib/agent-group-chat/decisions';
   let { data } = $props();
   const de = $derived(data.lang === 'de');
-  const suffix = $derived(de ? '?lang=de' : '');
   const t = (v: Bi) => (de ? v.de : v.en);
-  let activeStep = $state(1);
 </script>
 
 <svelte:head>
   <title>{de ? 'Agent-Gruppenchat — Entscheidungen' : 'Agent group chat — Decisions'}</title>
 </svelte:head>
 
-<p>
-  <a href="/projects{suffix}" class="text-sm text-[#58a6ff] hover:underline">← {de ? 'Zurück zu Projekte' : 'Back to Projects'}</a>
-</p>
-
-<header class="mt-4">
+<header>
   <div class="flex flex-wrap items-center gap-2">
     <span class="rounded-full border border-[#58a6ff] px-2.5 py-0.5 text-xs font-medium text-[#58a6ff]">
       {de ? 'Spezifikation' : 'Specification'}
     </span>
     <span class="rounded-full border border-[#d29922] px-2.5 py-0.5 text-xs font-medium text-[#d29922]">
-      {de ? 'Standardwerte warten auf Michaels Bestätigung' : 'Defaults await Michael’s confirmation'}
+      {de ? 'Vorgaben warten auf Michaels Bestätigung' : 'Defaults await Michael’s confirmation'}
     </span>
     <span class="rounded-full border border-[var(--line)] px-2.5 py-0.5 text-xs font-medium text-[var(--muted)]">
       {de ? 'Chat ist noch nicht live' : 'Chat is not live yet'}
@@ -39,13 +32,13 @@
   <h1 class="mt-3 text-3xl font-bold tracking-tight">{de ? 'Agent-Gruppenchat: Entscheidungen' : 'Agent group chat: decisions'}</h1>
   <p class="mt-3 max-w-3xl leading-relaxed text-[var(--text2)]">
     {de
-      ? 'Diese Seite fasst die vorgeschlagenen Standardwerte, den MVP-Umfang, spätere Funktionen, Sicherheit, Betrieb und die Abnahmetests zusammen. Diese Spezifikation ist öffentlich. Der Chat selbst ist privat und nicht live.'
+      ? 'Diese Seite fasst die vorgeschlagenen Vorgaben, den MVP-Umfang, spätere Funktionen, Sicherheit, Betrieb und die Abnahmetests zusammen. Diese Spezifikation ist öffentlich. Der Chat selbst ist privat und nicht live.'
       : 'This page summarizes the proposed defaults, the MVP scope, later features, security, operations and the acceptance tests. This specification is public. The chat itself is private and not live.'}
   </p>
 </header>
 
 <section class="mt-8">
-  <h2 class="text-2xl font-semibold text-[#58a6ff]">{de ? 'Vorgeschlagene Standardwerte' : 'Proposed defaults'}</h2>
+  <h2 class="text-2xl font-semibold text-[#58a6ff]">{de ? 'Vorgeschlagene Vorgaben' : 'Proposed defaults'}</h2>
   <p class="mt-2 flex flex-wrap items-center gap-2 text-sm text-[var(--muted)]">
     <span class="rounded-full border border-[#d29922] px-2.5 py-0.5 text-xs font-medium text-[#d29922]">
       {de ? 'Warten auf Michaels Bestätigung' : 'Awaiting Michael’s confirmation'}
@@ -65,42 +58,6 @@
       </article>
     {/each}
   </div>
-</section>
-
-<section class="mt-10">
-  <h2 class="text-2xl font-semibold text-[#58a6ff]">{de ? 'So läuft eine Runde ab' : 'How a round flows'}</h2>
-  <p class="mt-2 text-sm text-[var(--muted)]">
-    {de ? 'Wähle einen Schritt, um Sender und Empfänger zu sehen.' : 'Choose a step to see the sender and receiver.'}
-  </p>
-  <div class="mt-4 flex flex-wrap gap-1.5" role="group" aria-label={de ? 'Schritt' : 'Step'}>
-    {#each FLOW as step (step.n)}
-      <button
-        type="button"
-        onclick={() => (activeStep = step.n)}
-        aria-pressed={activeStep === step.n}
-        class="rounded-full px-3 py-1 text-sm transition {activeStep === step.n
-          ? 'bg-[#1f6feb] font-semibold text-white'
-          : 'border border-[var(--line)] text-[var(--text2)] hover:border-[#58a6ff]'}"
-      >{step.n}. {step.from} → {step.to}</button>
-    {/each}
-  </div>
-  <ol class="mt-4 space-y-2">
-    {#each FLOW as step (step.n)}
-      <li
-        class="rounded-xl border bg-[var(--card)] p-3.5 transition {activeStep === step.n
-          ? 'border-[#d29922] ring-1 ring-[#d29922]'
-          : 'border-[var(--line)] opacity-60'}"
-      >
-        <div class="flex flex-wrap items-center gap-2 text-sm">
-          <span class="rounded-full bg-[#1f6feb] px-2 py-0.5 text-xs font-semibold text-white">{step.n}</span>
-          <span class="font-semibold {activeStep === step.n ? '' : 'text-[var(--text2)]'}">{step.from}</span>
-          <span aria-hidden="true" class={activeStep === step.n ? 'text-[#d29922]' : 'text-[var(--muted)]'}>→</span>
-          <span class="font-semibold {activeStep === step.n ? '' : 'text-[var(--text2)]'}">{step.to}</span>
-        </div>
-        <p class="mt-1.5 text-sm leading-relaxed text-[var(--text2)]">{t(step.label)}</p>
-      </li>
-    {/each}
-  </ol>
 </section>
 
 <section class="mt-10">
@@ -185,6 +142,6 @@
 
 <p class="mt-10 rounded-xl border border-dashed border-[var(--line)] p-4 text-sm text-[var(--muted)]">
   {de
-    ? 'Stand: Spezifikation. Die Standardwerte warten auf Michaels Bestätigung, und der Chat ist noch nicht live. Diese Seite enthält keinen Link zum Chat und keine Chat-Daten.'
+    ? 'Stand: Spezifikation. Die Vorgaben warten auf Michaels Bestätigung, und der Chat ist noch nicht live. Diese Seite enthält keinen Link zum Chat und keine Chat-Daten.'
     : 'Status: specification. The defaults await Michael’s confirmation, and the chat is not live yet. This page has no chat link and no chat data.'}
 </p>
