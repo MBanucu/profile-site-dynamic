@@ -1,0 +1,21 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #0d1117;
+  --card: #161b22;
+  --line: #30363d;
+  --text: #e6edf3;
+  --text2: #c9d1d9;
+  --muted: #8b949e;
+  --hover: #21262d;
+}
+html.light {
+  --bg: #ffffff;
+  --card: #f6f8fa;
+  --line: #d1d9e0;
+  --text: #1f2328;
+  --text2: #424a53;
+  --muted: #59636e;
+  --hover: #eaeef2;
+}
+body { background: var(--bg); }

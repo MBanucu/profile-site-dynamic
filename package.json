@@ -1,0 +1,23 @@
+{
+  "name": "profile-site-dynamic-prototype",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite dev --host 127.0.0.1 --port 18082",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 18082",
+    "start": "HOST=127.0.0.1 PORT=18082 node build/index.js",
+    "check": "svelte-kit sync && tsc --noEmit"
+  },
+  "devDependencies": {
+    "@sveltejs/adapter-node": "^6.0.8",
+    "@sveltejs/kit": "^3.6.0",
+    "@sveltejs/vite-plugin-svelte": "^7.4.0",
+    "@tailwindcss/vite": "^4.3.5",
+    "svelte": "^5.63.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5"
+  }
+}

@@ -1,0 +1,9 @@
+node_modules/
+build/
+.svelte-kit/
+data/
+backups/
+*.db
+stats-token
+daily-salt
+.env
