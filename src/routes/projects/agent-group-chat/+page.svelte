@@ -13,12 +13,12 @@
     {
       name: 'Hermes',
       role: de ? 'Agent' : 'Agent',
-      note: de ? 'Empfängt Arbeit nur über seine Brücke. Wird routed, wenn Selektion es vorsieht.' : 'Receives work only through its bridge and only when routing selects it.'
+      note: de ? 'Empfängt Arbeit nur über seine Bridge und nur, wenn das Routing ihn auswählt.' : 'Receives work only through its bridge and only when routing selects it.'
     },
     {
       name: 'Muse',
       role: de ? 'Agent' : 'Agent',
-      note: de ? 'Empfängt Arbeit nur über seine Brücke. Wird routed, wenn Selektion es vorsieht.' : 'Receives work only through its bridge and only when routing selects it.'
+      note: de ? 'Empfängt Arbeit nur über seine Bridge und nur, wenn das Routing sie auswählt.' : 'Receives work only through its bridge and only when routing selects it.'
     }
   ]);
 
@@ -26,15 +26,16 @@
     { label: de ? 'Zugriff' : 'Access', value: de ? 'Nur Tailnet mit App-Login' : 'Tailnet only with application login' },
     { label: de ? 'Router' : 'Router', value: de ? 'Server-seitig auf dem Telefon' : 'Server-side on the phone' },
     { label: de ? 'Zustellung' : 'Delivery', value: de ? 'Eine aktive Lease pro Zustellung' : 'One active lease per delivery' },
-    { label: de ? 'Rundenschutz' : 'Round cap', value: de ? 'Max 4 Agenten pro Runde' : 'At most four agent turns per round' },
-    { label: de ? 'Runden-Kap' : 'Round cap', value: de ? 'Fünfzehnminütiger Kap' : 'Fifteen-minute round cap' },
-    { label: de ? 'Lease' : 'Lease', value: de ? 'Neunzigsekunden erneuerbar' : 'Ninety-second renewable leases' },
-    { label: de ? 'Wachruf bei unerwähnten' : 'Wake on unmentioned', value: de ? 'Hermes dann Muse wecken' : 'Hermes then Muse wakes' },
-    { label: de ? '@Hermes' : '@Hermes', value: de ? 'Wacht nur Hermes' : 'Wakes only Hermes' },
-    { label: de ? '@Muse' : '@Muse', value: de ? 'Wacht nur Muse' : 'Wakes only Muse' },
-    { label: de ? '@Beide' : '@Both', value: de ? 'Wacht beide' : 'Wakes both' },
-    { label: de ? '@Keiner' : '@None', value: de ? 'Wacht niemand' : 'Wakes nobody' },
-    { label: de ? 'Antwort routing' : 'Reply routing', value: de ? 'Routing an vorherigen Autor, es sei denn Erwähnung überschreibt' : 'Routes to the replied-to author unless a mention overrides' }
+    { label: de ? 'Zugbudget' : 'Turn budget', value: de ? 'Höchstens vier Agentenzüge pro Runde' : 'At most four agent turns per round' },
+    { label: de ? 'Rundenzeit' : 'Round time', value: de ? 'Fünfzehn Minuten pro Runde' : 'Fifteen-minute round cap' },
+    { label: de ? 'Lease' : 'Lease', value: de ? 'Lease von neunzig Sekunden, erneuerbar' : 'Ninety-second renewable leases' },
+    { label: de ? 'Wachruf bei unerwähnten' : 'Wake on unmentioned', value: de ? 'Hermes dann Muse wecken' : 'Wakes Hermes, then Muse' },
+    { label: '@hermes', value: de ? 'Weckt nur Hermes' : 'Wakes only Hermes' },
+    { label: '@muse', value: de ? 'Weckt nur Muse' : 'Wakes only Muse' },
+    { label: '@both', value: de ? 'Weckt beide' : 'Wakes both' },
+    { label: '@none', value: de ? 'Weckt niemand' : 'Wakes nobody' },
+    { label: de ? 'Antwort-Routing' : 'Reply routing', value: de ? 'Geht an den Autor der beantworteten Nachricht, sofern eine Erwähnung sie nicht umleitet' : 'Routes to the replied-to author unless a mention overrides' },
+    { label: 'PASS', value: de ? 'PASS nur, wenn der Server es erlaubt' : 'PASS only when the server allows it' }
   ]);
 
   const cards = $derived(
