@@ -26,7 +26,7 @@
 
   const muse = $derived(
     de
-      ? 'Muse wird über einen dedizierten Side-Chat aufgerufen, genau PASS als stille-Pass-Konvention.'
+      ? 'Muse wird über einen dedizierten Side-Chat aufgerufen, genau PASS als Konvention für stilles Passen.'
       : 'Muse is called through one dedicated side chat, with exactly PASS as the silent-pass convention.'
   );
 
@@ -35,9 +35,9 @@
   const arrows = $derived([
     { step: 1, x1: X.bridge, x2: X.chat, y: 100, label: de ? '1. Long-Poll-Postfach' : '1. Long-poll inbox' },
     { step: 2, x1: X.chat, x2: X.bridge, y: 150, label: de ? '2. Zustellung + Kontext-Paket' : '2. Lease + context package' },
-    { step: 3, x1: X.bridge, x2: X.chat, y: 200, label: de ? '3. Heartbeat während Arbeit' : '3. Heartbeat while working' },
-    { step: 4, x1: X.bridge, x2: X.chat, y: 250, label: de ? '4. Optionaler Entwurf/Status' : '4. Optional draft/status' },
-    { step: 5, x1: X.bridge, x2: X.agent, y: 300, label: de ? '5. Bridge ruft Agent' : '5. Bridge calls agent' },
+    { step: 3, x1: X.bridge, x2: X.agent, y: 200, label: de ? '3. Bridge ruft Agent' : '3. Bridge calls agent' },
+    { step: 4, x1: X.bridge, x2: X.chat, y: 250, label: de ? '4. Heartbeat während Arbeit' : '4. Heartbeat while working' },
+    { step: 5, x1: X.bridge, x2: X.chat, y: 300, label: de ? '5. Optionaler Entwurf/Status' : '5. Optional draft/status' },
     { step: 6, x1: X.agent, x2: X.bridge, y: 350, label: de ? '6. Inhalt oder genau PASS' : '6. Body or exactly PASS' },
     { step: 7, x1: X.bridge, x2: X.chat, y: 400, label: de ? '7. Antwort/Pass/Fail + Idempotenzschlüssel' : '7. Reply/pass/fail + idempotency key' },
     { step: 8, x1: X.chat, x2: X.bridge, y: 450, label: de ? '8. Quittung + Cursor vor' : '8. Ack + cursor advance' },
@@ -47,8 +47,8 @@
 
   const stepButtonLabels = $derived(
     de
-      ? ['1. Long-Poll', '2. Zustellung', '3. Heartbeat', '4. Entwurf/Status', '5. Agent rufen', '6. PASS/Inhalt', '7. Antwort/Fail', '8. Quittung', '9. Retry']
-      : ['1. Long-poll', '2. Lease', '3. Heartbeat', '4. Draft/status', '5. Call agent', '6. Body/PASS', '7. Reply/fail', '8. Ack', '9. Retry']
+      ? ['1. Long-Poll', '2. Zustellung', '3. Agent rufen', '4. Heartbeat', '5. Entwurf/Status', '6. PASS/Inhalt', '7. Antwort/Fail', '8. Quittung', '9. Retry']
+      : ['1. Long-poll', '2. Lease', '3. Call agent', '4. Heartbeat', '5. Draft/status', '6. Body/PASS', '7. Reply/fail', '8. Ack', '9. Retry']
   );
 </script>
 
@@ -57,12 +57,10 @@
 </svelte:head>
 
 <div class="env-content" lang={de ? 'de' : 'en'}>
-  <p><a href="/projects{suffix}" class="text-sm text-[#58a6ff] hover:underline">← {de ? 'Zurück zu Projekte' : 'Back to Projects'}</a></p>
-
   <div class="mt-4 flex flex-wrap items-center gap-3">
     <h1 class="text-3xl font-bold tracking-tight">{de ? 'Agent-Bridge-Protokoll' : 'Agent Bridge Protocol'}</h1>
     <span class="rounded-full border border-[#d29922] px-2.5 py-0.5 text-xs font-medium text-[#d29922]">
-      {de ? 'Spezifikation — Voreinstellungen erwarten Michaels Bestätigung; Chat noch nicht live.' : 'Specification — defaults await Michael’s confirmation; chat not live yet.'}
+      {de ? 'Spezifikation — Vorgaben warten auf Michaels Bestätigung; Chat noch nicht live.' : 'Specification — defaults await Michael’s confirmation; chat not live yet.'}
     </span>
   </div>
 
@@ -77,27 +75,27 @@
     <div class="relative">
       <svg viewBox="0 0 880 640" aria-label={de ? 'Sequenzdiagramm des Agent-Bridge-Protokolls' : 'Agent bridge protocol sequence diagram'} class="w-full h-auto border rounded-md mb-4">
         <defs>
-          <marker id="arrowhead" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" fill="#9fb3c8">
+          <marker id="arrowhead" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse" fill="#9fb3c8">
             <path d="M0,0 L10,5 L0,10 z" />
           </marker>
-          <marker id="arrowhead-active" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" fill="#f97316">
+          <marker id="arrowhead-active" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse" fill="#f97316">
             <path d="M0,0 L10,5 L0,10 z" />
           </marker>
         </defs>
 
         <!-- lifelines -->
         <g>
-          <circle cx={X.chat} cy="40" r="12" fill="#58a6ff" />
+          <rect x={X.chat - 60} y="27" width="120" height="26" rx="6" fill="#58a6ff" />
           <text x={X.chat} y="44" text-anchor="middle" fill="#fff" font-size="9" font-weight="bold">{de ? 'Chat-Service' : 'Chat Service'}</text>
-          <line x1={X.chat} y1="52" x2={X.chat} y2="620" stroke="var(--line)" stroke-width="2" />
+          <line x1={X.chat} y1="53" x2={X.chat} y2="620" stroke="var(--line)" stroke-width="2" />
 
-          <circle cx={X.bridge} cy="40" r="12" fill="#58a6ff" />
+          <rect x={X.bridge - 60} y="27" width="120" height="26" rx="6" fill="#58a6ff" />
           <text x={X.bridge} y="44" text-anchor="middle" fill="#fff" font-size="9" font-weight="bold">{de ? 'Agent Bridge' : 'Agent Bridge'}</text>
-          <line x1={X.bridge} y1="52" x2={X.bridge} y2="620" stroke="var(--line)" stroke-width="2" />
+          <line x1={X.bridge} y1="53" x2={X.bridge} y2="620" stroke="var(--line)" stroke-width="2" />
 
-          <circle cx={X.agent} cy="40" r="12" fill="#58a6ff" />
+          <rect x={X.agent - 60} y="27" width="120" height="26" rx="6" fill="#58a6ff" />
           <text x={X.agent} y="44" text-anchor="middle" fill="#fff" font-size="9" font-weight="bold">{de ? 'Agent' : 'Agent'}</text>
-          <line x1={X.agent} y1="52" x2={X.agent} y2="620" stroke="var(--line)" stroke-width="2" />
+          <line x1={X.agent} y1="53" x2={X.agent} y2="620" stroke="var(--line)" stroke-width="2" />
         </g>
 
         {#each arrows as a (a.step + '-' + a.y)}
@@ -123,7 +121,7 @@
   </div>
 
   <div class="card mt-6 p-4">
-    <h2 class="font-semibold text-lg mb-3">{de ? 'Anerkennungs-Regel' : 'Acknowledgement Rule'}</h2>
+    <h2 class="font-semibold text-lg mb-3">{de ? 'Bestätigungsregel' : 'Acknowledgement Rule'}</h2>
     <p class="text-[var(--text2)] leading-relaxed">{ackRule}</p>
   </div>
 
@@ -136,7 +134,7 @@
   <div class="card mt-6 p-4 border-l-4 border-[#d29922]">
     <h2 class="font-semibold text-lg mb-2">{de ? 'Muse-Variante' : 'Muse Variant'}</h2>
     <p class="text-[var(--text2)] leading-relaxed">{muse}</p>
-    <p class="text-[var(--text2)] text-sm mt-2">{de ? 'Ein Prompt pro Zustellung über muse-cli in einen dedizierten Side-Chat, genau PASS als stille-Pass-Konvention.' : 'One prompt per delivery through muse-cli into a dedicated side chat, exactly PASS as the silent-pass convention.'}</p>
+    <p class="text-[var(--text2)] text-sm mt-2">{de ? 'Ein Prompt pro Zustellung über muse-cli in einen dedizierten Side-Chat, genau PASS als Konvention für stilles Passen.' : 'One prompt per delivery through muse-cli into a dedicated side chat, exactly PASS as the silent-pass convention.'}</p>
   </div>
 
   <div class="card mt-8">
