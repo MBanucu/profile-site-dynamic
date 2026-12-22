@@ -49,8 +49,8 @@
   <h2 class="text-xl font-semibold text-[#58a6ff]">{de ? 'Warum keine Endlosschleife' : 'Why agents cannot loop indefinitely'}</h2>
   <p class="text-[var(--text2)]">
     {de
-      ? 'Das Zugbudget ist auf vier Züge begrenzt. Ein Handoff leaset den nächsten Agenten nur, solange turns_used kleiner als vier ist; andernfalls ist das Budget erschöpft. Lease-Ablauf gibt Arbeit zurück, anstatt sie stillschweigend zu wiederholen. Stopp und Zeitüberschreitung verwerfen späte Antworten. Fehlgeschlagene Zustellungen enden nach drei Versuchen. Diese Schranken machen aus einer lebhaften Unterhaltung keine Agenten-Schleife.'
-      : 'The turn budget is capped at four turns. A handoff leases the next agent only while turns_used is less than four; otherwise the budget is exhausted. Lease expiry returns work instead of silently retrying it. Stop and timeout discard late replies. Failed deliveries end after three attempts. These bounds keep a lively conversation from becoming an agent loop.'}
+      ? 'Das Zugbudget ist auf vier Züge begrenzt. Eine Agentenerwähnung wird nur aufgelöst, solange turns_used plus bereits eingereihte Züge unter vier liegt. Ist das Budget voll, wird die Erwähnung gespeichert, keine Zustellung erstellt und die Runde schließt nach der laufenden Arbeit als budget_exhausted ab. Lease-Ablauf gibt Arbeit zurück, anstatt sie stillschweigend zu wiederholen. Stopp und Zeitüberschreitung verwerfen späte Antworten. Fehlgeschlagene Zustellungen enden nach drei Versuchen. Diese Schranken machen aus einer lebhaften Unterhaltung keine Agenten-Schleife.'
+      : 'The turn budget is capped at four turns. An agent mention is resolved only while turns_used plus already queued turns is below four. When the budget is full, the mention is stored, no delivery is created, and the round closes as budget_exhausted after the current work finishes. Lease expiry returns work instead of silently retrying it. Stop and timeout discard late replies. Failed deliveries end after three attempts. These bounds keep a lively conversation from becoming an agent loop.'}
   </p>
 </section>
 
