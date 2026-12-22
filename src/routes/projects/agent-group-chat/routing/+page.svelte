@@ -5,8 +5,6 @@
   const suffix = $derived(de ? '?lang=de' : '');
 </script>
 
-<p><a href="/projects/agent-group-chat{suffix}" class="text-sm text-[#58a6ff] hover:underline">← {de ? 'Zurück zu Gruppenchat mit Agenten' : 'Back to Agent group chat'}</a></p>
-
 <h1 class="mt-4 text-3xl font-bold tracking-tight">{de ? 'Routing' : 'Routing'}</h1>
 <p class="mt-3 max-w-3xl leading-relaxed text-[var(--text2)]">
   {de
