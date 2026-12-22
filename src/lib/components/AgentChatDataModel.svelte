@@ -198,23 +198,56 @@
     }
   ];
 
+  // Required relationships from the implementation spec plus the two RoomParticipant ones.
   const RELATIONS = [
-    { from_en: 'Room', from_de: 'Raum', to_en: 'Message', to_de: 'Nachricht', label_en: '1 : many', label_de: '1 : viele', note_en: 'one room has many messages', note_de: 'ein Raum hat viele Nachrichten' },
-    { from_en: 'Room', from_de: 'Raum', to_en: 'Round', to_de: 'Runde', label_en: '1 : many', label_de: '1 : viele', note_en: 'one room has many rounds', note_de: 'ein Raum hat viele Runden' },
-    { from_en: 'Room', from_de: 'Raum', to_en: 'Event', to_de: 'Ereignis', label_en: '1 : many', label_de: '1 : viele', note_en: 'one room has many events', note_de: 'ein Raum hat viele Ereignisse' },
-    { from_en: 'Room', from_de: 'Raum', to_en: 'Summary', to_de: 'Zusammenfassung', label_en: '1 : many', label_de: '1 : viele', note_en: 'one room has many summaries', note_de: 'ein Raum hat viele Zusammenfassungen' },
-    { from_en: 'Room', from_de: 'Raum', to_en: 'Pinned item', to_de: 'Angeheftetes Element', label_en: '1 : many', label_de: '1 : viele', note_en: 'one room has many pinned items', note_de: 'ein Raum hat viele angeheftete Elemente' },
-    { from_en: 'Round', from_de: 'Runde', to_en: 'Delivery', to_de: 'Zustellung', label_en: '1 : many', label_de: '1 : viele', note_en: 'one round has many deliveries', note_de: 'eine Runde hat viele Zustellungen' },
-    { from_en: 'Message', from_de: 'Nachricht', to_en: 'Mention', to_de: 'Erwähnung', label_en: '1 : many', label_de: '1 : viele', note_en: 'one message has many mentions', note_de: 'eine Nachricht hat viele Erwähnungen' },
-    { from_en: 'Message', from_de: 'Nachricht', to_en: 'Delivery', to_de: 'Zustellung', label_en: '1 : many', label_de: '1 : viele', note_en: 'one message can trigger many deliveries', note_de: 'eine Nachricht kann viele Zustellungen auslösen' },
-    { from_en: 'Delivery', from_de: 'Zustellung', to_en: 'Participant', to_de: 'Teilnehmer', label_en: 'many : 1', label_de: 'viele : 1', note_en: 'one delivery belongs to one recipient', note_de: 'eine Zustellung gehört zu einem Empfänger' },
-    { from_en: 'Delivery', from_de: 'Zustellung', to_en: 'Message', to_de: 'Nachricht', label_en: '0..1 : 1', label_de: '0..1 : 1', note_en: 'one delivery may produce one result message', note_de: 'eine Zustellung kann eine Ergebnisnachricht erzeugen' },
-    { from_en: 'Participant', from_de: 'Teilnehmer', to_en: 'Session', to_de: 'Sitzung', label_en: '1 : many', label_de: '1 : viele', note_en: 'one participant has many sessions', note_de: 'ein Teilnehmer hat viele Sitzungen' },
-    { from_en: 'Participant', from_de: 'Teilnehmer', to_en: 'API token', to_de: 'API-Token', label_en: '1 : many', label_de: '1 : viele', note_en: 'one participant has many tokens', note_de: 'ein Teilnehmer hat viele Tokens' },
-    { from_en: 'Participant', from_de: 'Teilnehmer', to_en: 'Presence', to_de: 'Präsenz', label_en: '1 : many', label_de: '1 : viele', note_en: 'one participant has many presence rows (per bridge)', note_de: 'ein Teilnehmer hat viele Präsenz-Zeilen (pro Bridge)' },
-    { from_en: 'Participant', from_de: 'Teilnehmer', to_en: 'Message', to_de: 'Nachricht', label_en: '1 : many', label_de: '1 : viele', note_en: 'one participant authors many messages', note_de: 'ein Teilnehmer verfasst viele Nachrichten' },
-    { from_en: 'Participant', from_de: 'Teilnehmer', to_en: 'Audit log', to_de: 'Audit-Protokoll', label_en: '1 : many', label_de: '1 : viele', note_en: 'one participant performs many audited actions', note_de: 'ein Teilnehmer führt viele geprüfte Aktionen aus' }
+    { from_en: 'Room', from_de: 'Raum', to_en: 'Message', to_de: 'Nachricht', label_en: '1 : N', label_de: '1 : N', note_en: 'messages.room_id', note_de: 'messages.room_id', from_card: '1', to_card: 'N' },
+    { from_en: 'Room', from_de: 'Raum', to_en: 'Round', to_de: 'Runde', label_en: '1 : N', label_de: '1 : N', note_en: 'rounds.room_id', note_de: 'rounds.room_id', from_card: '1', to_card: 'N' },
+    { from_en: 'Room', from_de: 'Raum', to_en: 'RoomParticipant', to_de: 'Raumteilnehmer', label_en: '1 : N', label_de: '1 : N', note_en: 'room_participants.room_id', note_de: 'room_participants.room_id', from_card: '1', to_card: 'N' },
+    { from_en: 'Participant', from_de: 'Teilnehmer', to_en: 'RoomParticipant', to_de: 'Raumteilnehmer', label_en: '1 : N', label_de: '1 : N', note_en: 'room_participants.participant_id', note_de: 'room_participants.participant_id', from_card: '1', to_card: 'N' },
+    { from_en: 'Room', from_de: 'Raum', to_en: 'Event', to_de: 'Ereignis', label_en: '1 : N', label_de: '1 : N', note_en: 'events.room_id', note_de: 'events.room_id', from_card: '1', to_card: 'N' },
+    { from_en: 'Room', from_de: 'Raum', to_en: 'Summary', to_de: 'Zusammenfassung', label_en: '1 : N', label_de: '1 : N', note_en: 'summaries.room_id', note_de: 'summaries.room_id', from_card: '1', to_card: 'N' },
+    { from_en: 'Room', from_de: 'Raum', to_en: 'Pinned item', to_de: 'Angeheftetes Element', label_en: '1 : N', label_de: '1 : N', note_en: 'pinned_items.room_id', note_de: 'pinned_items.room_id', from_card: '1', to_card: 'N' },
+    { from_en: 'Round', from_de: 'Runde', to_en: 'Delivery', to_de: 'Zustellung', label_en: '1 : N', label_de: '1 : N', note_en: 'deliveries.round_id', note_de: 'deliveries.round_id', from_card: '1', to_card: 'N' },
+    { from_en: 'Message', from_de: 'Nachricht', to_en: 'Mention', to_de: 'Erwähnung', label_en: '1 : N', label_de: '1 : N', note_en: 'message_mentions.message_id', note_de: 'message_mentions.message_id', from_card: '1', to_card: 'N' },
+    { from_en: 'Message', from_de: 'Nachricht', to_en: 'Delivery', to_de: 'Zustellung', label_en: '1 : N', label_de: '1 : N', note_en: 'deliveries.message_id', note_de: 'deliveries.message_id', from_card: '1', to_card: 'N' },
+    { from_en: 'Participant', from_de: 'Teilnehmer', to_en: 'Delivery', to_de: 'Zustellung', label_en: '1 : N', label_de: '1 : N', note_en: 'deliveries.recipient_id', note_de: 'deliveries.recipient_id', from_card: '1', to_card: 'N' },
+    { from_en: 'Delivery', from_de: 'Zustellung', to_en: 'Message', to_de: 'Nachricht', label_en: '0..1 : 1', label_de: '0..1 : 1', note_en: 'deliveries.result_message_id', note_de: 'deliveries.result_message_id', from_card: '0..1', to_card: '1' },
+    { from_en: 'Participant', from_de: 'Teilnehmer', to_en: 'Session', to_de: 'Sitzung', label_en: '1 : N', label_de: '1 : N', note_en: 'sessions.participant_id', note_de: 'sessions.participant_id', from_card: '1', to_card: 'N' },
+    { from_en: 'Participant', from_de: 'Teilnehmer', to_en: 'API token', to_de: 'API-Token', label_en: '1 : N', label_de: '1 : N', note_en: 'api_tokens.participant_id', note_de: 'api_tokens.participant_id', from_card: '1', to_card: 'N' },
+    { from_en: 'Participant', from_de: 'Teilnehmer', to_en: 'Presence', to_de: 'Präsenz', label_en: '1 : N', label_de: '1 : N', note_en: 'presence.participant_id, bridge_id', note_de: 'presence.participant_id, bridge_id', from_card: '1', to_card: 'N' },
+    { from_en: 'Participant', from_de: 'Teilnehmer', to_en: 'Message', to_de: 'Nachricht', label_en: '1 : N', label_de: '1 : N', note_en: 'messages.author_id', note_de: 'messages.author_id', from_card: '1', to_card: 'N' },
+    { from_en: 'Participant', from_de: 'Teilnehmer', to_en: 'Audit log', to_de: 'Audit-Protokoll', label_en: '1 : N', label_de: '1 : N', note_en: 'audit_logs.actor_id', note_de: 'audit_logs.actor_id', from_card: '1', to_card: 'N' }
   ];
+
+  // Fixed positions for the ER diagram (x, y in a 1200×900 viewBox).
+  // RoomParticipant is a virtual join-entity between Room and Participant.
+  const ER_POSITIONS: Record<string, { x: number; y: number }> = {
+    'Room': { x: 120, y: 120 },
+    'Participant': { x: 960, y: 120 },
+    'RoomParticipant': { x: 540, y: 120 },
+    'Message': { x: 120, y: 320 },
+    'Round': { x: 540, y: 320 },
+    'Delivery': { x: 960, y: 320 },
+    'Mention': { x: 120, y: 520 },
+    'Session': { x: 540, y: 520 },
+    'API token': { x: 960, y: 520 },
+    'Presence': { x: 120, y: 720 },
+    'Summary': { x: 340, y: 720 },
+    'Pinned item': { x: 560, y: 720 },
+    'Event': { x: 780, y: 720 },
+    'Audit log': { x: 1000, y: 720 }
+  };
+
+  function erName(en: string): string {
+    const e = ENTITIES.find(x => x.name_en === en);
+    if (e) return de ? e.name_de : e.name_en;
+    if (en === 'RoomParticipant') return de ? 'Raumteilnehmer' : 'RoomParticipant';
+    if (en === 'API token') {
+      const t = ENTITIES.find(x => x.name_en === 'API token');
+      return t ? (de ? t.name_de : t.name_en) : en;
+    }
+    return en;
+  }
 </script>
 
 <div class="space-y-6">
@@ -238,7 +271,88 @@
     {/each}
   </div>
 
-  <!-- Cardinality relationships -->
+  <!-- ER diagram with connector lines -->
+  <div class="mt-8">
+    <h3 class="mb-4 text-lg font-semibold text-[var(--text)]">{de ? 'Entitäts-Beziehungsdiagramm' : 'Entity-Relationship diagram'}</h3>
+    <div class="overflow-x-auto rounded-xl border border-[var(--line)] bg-[var(--card)] p-4">
+      <svg viewBox="0 0 1200 900" class="w-full h-auto" xmlns="http://www.w3.org/2000/svg" role="img" aria-label={de ? 'Entitäts-Beziehungsdiagramm' : 'Entity-Relationship diagram'}>
+        <!-- Relationship lines with cardinality labels -->
+        {#each RELATIONS as rel}
+          {@const fromPos = ER_POSITIONS[rel.from_en]}
+          {@const toPos = ER_POSITIONS[rel.to_en]}
+          {#if fromPos && toPos}
+            {@const dx = toPos.x - fromPos.x}
+            {@const dy = toPos.y - fromPos.y}
+            {@const len = Math.hypot(dx, dy)}
+            {@const ux = dx / len}
+            {@const uy = dy / len}
+            {@const pad = 30}
+            {@const fromX = fromPos.x + ux * pad}
+            {@const fromY = fromPos.y + uy * pad}
+            {@const toX = toPos.x - ux * pad}
+            {@const toY = toPos.y - uy * pad}
+            <line
+              x1={fromX} y1={fromY}
+              x2={toX} y2={toY}
+              stroke="#58a6ff" stroke-width="1.5" stroke-linecap="round" opacity="0.8"
+            />
+            <!-- Crow's-foot: cardinality label at from end -->
+            <text
+              x={fromX + ux * 14} y={fromY + uy * 14 + 3}
+              font-size="10" fill="#58a6ff" font-weight="bold"
+              text-anchor="middle"
+            >{rel.from_card}</text>
+            <!-- Cardinality label at to end -->
+            <text
+              x={toX - ux * 14} y={toY - uy * 14 + 3}
+              font-size="10" fill="#58a6ff" font-weight="bold"
+              text-anchor="middle"
+            >{rel.to_card}</text>
+          {/if}
+        {/each}
+
+        <!-- Entity boxes -->
+        {#each ENTITIES as entity (entity.name_en)}
+          {@const pos = ER_POSITIONS[entity.name_en]}
+          {#if pos}
+            <g>
+              <rect
+                x={pos.x - 70} y={pos.y - 20}
+                width="140" height="40"
+                rx="6" ry="6"
+                fill="var(--card, #161b22)" stroke={entity.accent} stroke-width="2"
+              />
+              <text
+                x={pos.x} y={pos.y + 5}
+                font-size="11" fill="var(--text, #e6edf3)" font-weight="bold"
+                text-anchor="middle"
+              >{de ? entity.name_de : entity.name_en}</text>
+            </g>
+          {/if}
+        {/each}
+
+        <!-- Virtual RoomParticipant box -->
+        {#if true}
+          {@const rpPos = ER_POSITIONS['RoomParticipant']}
+          <g>
+            <rect
+              x={rpPos.x - 70} y={rpPos.y - 20}
+              width="140" height="40"
+              rx="6" ry="6"
+              fill="var(--card, #161b22)" stroke="#58a6ff" stroke-width="2"
+            />
+            <text
+              x={rpPos.x} y={rpPos.y + 5}
+              font-size="11" fill="var(--text, #e6edf3)" font-weight="bold"
+              text-anchor="middle"
+            >RoomParticipant</text>
+          </g>
+        {/if}
+      </svg>
+    </div>
+  </div>
+
+  <!-- Cardinality relationships table -->
   <div class="mt-8">
     <h3 class="mb-4 text-lg font-semibold text-[var(--text)]">{de ? 'Beziehungen und Kardinalitäten' : 'Relationships and cardinalities'}</h3>
     <div class="overflow-x-auto rounded-xl border border-[var(--line)]">
@@ -252,7 +366,7 @@
           </tr>
         </thead>
         <tbody>
-          {#each RELATIONS as rel (rel.from_en + rel.to_en)}
+          {#each RELATIONS as rel (rel.from_en + rel.to_en + rel.note_en)}
             <tr class="border-t border-[var(--line)]">
               <td class="px-4 py-3 font-semibold text-[var(--text)]">{de ? rel.from_de : rel.from_en}</td>
               <td class="px-4 py-3 text-[var(--text2)]">{de ? rel.to_de : rel.to_en}</td>
