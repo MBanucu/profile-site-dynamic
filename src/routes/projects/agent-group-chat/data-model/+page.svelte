@@ -18,12 +18,12 @@
       de: 'Nur-Anhang-Nachrichten. Sobald eine Nachricht in die SQLite-Datenbank geschrieben wurde, wird sie nicht überschrieben oder gelöscht. Neue Informationen werden als zusätzliche Nachrichten hinzugefügt. Die Datenbank schreibt Geschichte nie um.'
     },
     {
-      en: 'Message revisions. Each message may carry a `revision_of` field pointing to its predecessor. This allows a traceable chain of message edits or continuations while keeping the append-only invariant. The original message is preserved and a new entry records the change.',
-      de: 'Nachrichten-Revisionen. Jede Nachricht kann ein Feld `revision_of` enthalten, das auf ihren Vorgänger verweist. So lässt sich eine nachvollziehbare Kette von Nachrichtenbearbeitungen oder -fortführungen nachverhalten, während der append-only-Unbruch gewahrt bleibt. Die Originalnachricht wird erhalten geblieben und ein neuer Eintrag protokolliert die Änderung.'
+      en: 'Message revisions. Edits to a message are recorded as separate MessageRevision entries linked to the original message. The original message is preserved and a new entry records the change, keeping the append-only invariant.',
+      de: 'Nachrichten-Revisionen. Bearbeitungen einer Nachricht werden als separate MessageRevision-Einträge erfasst, die mit der Originalnachricht verknüpft sind. Die Originalnachricht wird erhalten und ein neuer Eintrag protokolliert die Änderung, wodurch die Append-only-Invariante gewahrt bleibt.'
     },
     {
-      en: 'Structured mentions. A mention links a participant to a message via the Mention table. Mentions carry a kind field that classifies the reference as direct or all-participants. This structure enables targeted follow-up without scanning message text.',
-      de: 'Strukturierte Erwähnungen. Ein Verweis verknüpft einen Teilnehmer über die Mention-Tabelle mit einer Nachricht. Mentions besitzen ein Feld `kind`, das die Referenz als direkt oder an alle Teilnehmer klassifiziert. So lässt sich gezieltes Follow-up ermöglichen, ohne den Nachrichtentext zu scannen.'
+      en: 'Structured mentions. A mention links a participant to a message via the Mention table. Each mention carries a mention_kind field that is explicit, default, reply, or handoff. The server, not the message body, is authoritative for routing. An @both mention expands to two explicit mentions. An @none mention sets routing_mode to none and creates no mention.',
+      de: 'Strukturierte Erwähnungen. Eine Erwähnung verknüpft einen Teilnehmer über die Mention-Tabelle mit einer Nachricht. Jede Erwähnung trägt ein mention_kind-Feld, das explicit, default, reply oder handoff ist. Der Server, nicht der Nachrichtentext, ist maßgeblich für das Routing. Eine @both-Erwähnung expandiert zu zwei expliziten Erwähnungen. Eine @none-Erwähnung setzt routing_mode auf none und erzeugt keine Erwähnung.'
     },
     {
       en: 'Delivery leases. A delivery is granted a lease that expires at `lease_expires_at`. While the lease is active the recipient may process the delivery. After expiry the delivery may be re-issued. This mechanism prevents double processing and supports idempotent handling.',
@@ -34,20 +34,20 @@
       de: 'Idempotenz-Schlüssel. Jede Zustellung kann einen `idempotency_key` tragen. Verarbeitet ein Empfänger eine Zustellung mit demselben Schlüssel, überspringt er doppelte Arbeit. So sind Retries sicher und stellt sicher, dass dieselbe Anweisung zweimal identisches Ergebnis liefert.'
     },
     {
-      en: 'Participant cursors. Each participant has a cursor that marks how far they have read in the shared message history. The cursor advances only after the participant has answered or passed in the current round. This lets the system know which messages still need a response.',
-      de: 'Teilnehmer-Cursor. Jeder Teilnehmer hat einen Cursor, der markiert, wie weit er in der gemeinsamen Nachrichtengeschichte vorgedrungen ist. Der Cursor rückt nur vor, nachdem der Teilnehmer geantwortet oder gepasst hat. So weiß das System, welche Nachrichten noch eine Antwort benötigen.'
+      en: 'Participant cursors. RoomParticipant records carry two cursors: `last_read_seq` is Michael\'s read cursor, and `last_acked_seq` is an agent\'s delivery cursor that advances only when that agent completes or passes a delivery whose context included messages through that sequence. This lets the system know which messages still need a response.',
+      de: 'Teilnehmer-Cursor. RoomParticipant-Datensätze tragen zwei Cursor: `last_read_seq` ist Michaels Lesecursor, und `last_acked_seq` ist der Lieferungs-Cursor eines Agenten, der nur vorrückt, wenn dieser Agent eine Lieferung abgeschlossen oder übergabegelassen hat, deren Kontext Nachrichten bis zu dieser Sequenz enthielt. So weiß das System, welche Nachrichten noch eine Antwort benötigen.'
     },
     {
       en: 'Summaries. A Summary record condenses the state of a room into a brief text. Summaries are regenerated when the room state changes significantly. They enable new participants to catch up without reading the full message history.',
       de: 'Zusammenfassungen. Ein Zusammenfassungs-Datensatz fasst den Zustand eines Raums in kurzem Text zusammen. Zusammenfassungen werden neu generiert, wenn sich der Raum-Zustand signifikant ändert. Sie ermöglichen neuen Teilnehmern, schnell nachzukommen, ohne die vollständige Nachrichtenhistorie zu lesen.'
     },
     {
-      en: 'Pinned decisions. A Pinned item marks a Message that the participants have agreed to keep visible at the top of the room. The `pinned_by` field records which participant pinned it, and `pinned_at` records when. Pinned items survive round resets and serve as reference points.',
-      de: 'Eingeheftete Entscheidungen. Ein Angeheftetes Element markiert eine Nachricht, die die Teilnehmer vereinbart haben, oben im Raum sichtbar zu behalten. Das Feld `pinned_by` protokolliert, welcher Teilnehmer es angeheftet hat, und `pinned_at` wann. Angeheftete Elemente überleben Runden-Reset und dienen als Referenzpunkte.'
+      en: 'Pinned decisions. A Pinned item marks a Message that the participants have agreed to keep visible at the top of the room. The `created_by` field records which participant pinned it, and `created_at` records when. Pinned items survive round resets and serve as reference points.',
+      de: 'Eingeheftete Entscheidungen. Ein Angeheftetes Element markiert eine Nachricht, die die Teilnehmer vereinbart haben, oben im Raum sichtbar zu behalten. Das Feld `created_by` protokolliert, welcher Teilnehmer es angeheftet hat, und `created_at` wann. Angeheftete Elemente überleben Runden-Reset und dienen als Referenzpunkte.'
     },
     {
-      en: 'Audit logging. Every action that changes state — message creation, delivery completion, pinning, cursor advance — is recorded in the Audit log. The log stores the actor, action, target, and timestamp. This provides a complete, tamper-evident trail for debugging and compliance.',
-      de: 'Audit-Logging. Jede Aktion, die den Zustandswechsel bewirkt — Nachrichten-Erstellung, Zustellungs-Abschluss, Anheften, Cursor-Vorschub — wird im Audit-Protokoll gespeichert. Das Protokoll speichert den Akteur, die Aktion, das Ziel und das Zeitstempel. So entsteht ein vollständiger, manipulationssicherer Nachvollzug für Debugging und Compliance.'
+      en: 'Audit logging. Audit logging records logins, token-use failures, message posts, round stops, delivery failures, and administrative changes. The log stores the actor, action, target, and timestamp. Secrets and message bodies should not be copied into audit metadata.',
+      de: 'Audit-Logging. Audit-Logging protokolliert Anmeldungen, Token-Nutzungs-Fehler, Nachrichten-Posts, Runden-Stops, Zustellungs-Fehler und administrative Änderungen. Das Protokoll speichert den Akteur, die Aktion, das Ziel und den Zeitstempel. Geheimnisse und Nachrichteninhalte dürfen nicht in Audit-Metadaten kopiert werden.'
     }
   ];
 </script>
@@ -55,8 +55,6 @@
 <svelte:head>
   <title>{de ? 'SQLite Datenmodell-Spezifikation' : 'SQLite Data Model Specification'}</title>
 </svelte:head>
-
-<p><a href="/projects{suffix}" class="text-sm text-[#58a6ff] hover:underline">← {de ? 'Zurück zu Projekte' : 'Back to Projects'}</a></p>
 
 <h1 class="mt-6 text-3xl font-bold tracking-tight">{de ? 'SQLite Datenmodell-Spezifikation' : 'SQLite Data Model Specification'}</h1>
 <p class="mt-3 max-w-2xl text-[var(--muted)]">{de ? INTRO_DE : INTRO_EN}</p>
