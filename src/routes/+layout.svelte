@@ -18,8 +18,11 @@
     { href: '/privacy', en: 'Privacy', de: 'Datenschutz' }
   ];
   $effect(() => {
-    const newVisit = !sessionStorage.getItem('visited');
-    sessionStorage.setItem('visited', '1');
+    // A visit is a person-session: tabs share localStorage, and a new visit
+    // only starts after 30 minutes without a page view.
+    const lastVisit = Number(localStorage.getItem('last-visit') ?? 0);
+    const newVisit = Date.now() - lastVisit > 30 * 60 * 1000;
+    localStorage.setItem('last-visit', String(Date.now()));
     const params = new URLSearchParams(location.search);
     let referrerHost = '';
     try { referrerHost = document.referrer ? new URL(document.referrer).hostname : ''; } catch { /* ignore */ }
