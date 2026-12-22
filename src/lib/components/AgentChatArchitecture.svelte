@@ -19,7 +19,7 @@
     { id: 'serve', x: 390, y: 286, w: 130, h: 68, en: ['Tailscale Serve', 'tailnet-only'], de: ['Tailscale Serve', 'nur im Tailnet'], small: true },
     { id: 'chat-ui', x: 596, y: 286, w: 250, h: 68, en: 'Chat UI', de: 'Chat-UI' },
     { id: 'hermes-bridge', x: 590, y: 730, w: 170, h: 64, en: 'Hermes bridge', de: 'Hermes-Bridge' },
-    { id: 'hermes-agent', x: 868, y: 772, w: 284, h: 70, en: 'Hermes agent', de: 'Hermes-Agent' },
+    { id: 'hermes-agent', x: 996, y: 730, w: 176, h: 64, en: 'Hermes agent', de: 'Hermes-Agent' },
     { id: 'muse-bridge', x: 390, y: 716, w: 170, h: 64, en: 'Muse bridge', de: 'Muse-Bridge' },
     { id: 'muse-cli', x: 390, y: 806, w: 170, h: 80, en: 'muse-cli', de: 'muse-cli', mono: true },
     { id: 'muse-side-chat', x: 40, y: 784, w: 252, h: 110, en: 'Dedicated Muse side chat', de: 'Dedizierter Muse-Seitenchat' }
@@ -37,20 +37,24 @@
     badge: { x: number; y: number };
     from: string[];
     to: string[];
+    via?: string[];
   }
 
   // Segments without a head are pass-through gateway segments. The final
-  // segment always points at the real receiver block.
+  // segment always points at the real receiver block. `via` lists blocks
+  // the arrow passes through, so they highlight with the endpoints.
   const arrows: DiagramArrow[] = [
     {
       id: 1,
       segments: [
         { d: 'M 296 318 L 390 318' },
-        { d: 'M 520 318 L 596 318', head: true }
+        { d: 'M 520 318 L 596 318' },
+        { d: 'M 708 354 L 708 440', head: true }
       ],
       badge: { x: 558, y: 318 },
       from: ['browser'],
-      to: ['chat-ui']
+      to: ['chat-service'],
+      via: ['serve', 'chat-ui']
     },
     {
       id: 2,
@@ -61,48 +65,71 @@
     },
     {
       id: 3,
-      segments: [{ d: 'M 890 440 L 890 240 L 240 240 L 240 286', head: true }],
-      badge: { x: 890, y: 360 },
+      segments: [
+        { d: 'M 780 440 L 780 354' },
+        { d: 'M 596 342 L 520 342' },
+        { d: 'M 390 342 L 296 342', head: true }
+      ],
+      badge: { x: 780, y: 397 },
       from: ['chat-service'],
-      to: ['browser']
+      to: ['browser'],
+      via: ['chat-ui', 'serve']
     },
     {
       id: 4,
-      segments: [{ d: 'M 640 660 L 640 730', head: true }],
-      badge: { x: 640, y: 695 },
-      from: ['chat-service'],
-      to: ['hermes-bridge']
+      segments: [
+        { d: 'M 632 730 L 632 660', head: true },
+        { d: 'M 656 660 L 656 730', head: true }
+      ],
+      badge: { x: 644, y: 695 },
+      from: ['hermes-bridge'],
+      to: ['chat-service']
     },
     {
       id: 5,
-      segments: [{ d: 'M 760 750 L 840 750', head: true }],
+      segments: [
+        { d: 'M 760 750 L 840 750' },
+        { d: 'M 960 750 L 996 750', head: true }
+      ],
       badge: { x: 800, y: 750 },
       from: ['hermes-bridge'],
-      to: ['hermes-api', 'hermes-agent']
+      to: ['hermes-agent'],
+      via: ['hermes-api']
     },
     {
       id: 6,
       segments: [
-        { d: 'M 840 778 L 760 778' },
+        { d: 'M 996 776 L 960 776' },
+        { d: 'M 840 776 L 760 776' },
         { d: 'M 710 730 L 710 660', head: true }
       ],
       badge: { x: 710, y: 695 },
-      from: ['hermes-api', 'hermes-agent', 'hermes-bridge'],
-      to: ['chat-service']
+      from: ['hermes-agent'],
+      to: ['chat-service'],
+      via: ['hermes-api', 'hermes-bridge']
     },
     {
       id: 7,
-      segments: [{ d: 'M 936 505 L 1006 505', head: true }],
+      segments: [
+        { d: 'M 936 505 L 1006 505', head: true },
+        { d: 'M 668 440 L 668 354' },
+        { d: 'M 596 334 L 520 334' },
+        { d: 'M 390 334 L 296 334', head: true }
+      ],
       badge: { x: 971, y: 505 },
       from: ['chat-service'],
-      to: ['sqlite']
+      to: ['sqlite', 'browser'],
+      via: ['chat-ui', 'serve']
     },
     {
       id: 8,
-      segments: [{ d: 'M 586 660 L 586 700 L 536 700 L 536 716', head: true }],
-      badge: { x: 586, y: 680 },
-      from: ['chat-service'],
-      to: ['muse-bridge']
+      segments: [
+        { d: 'M 530 716 L 530 700 L 592 700 L 592 660', head: true },
+        { d: 'M 620 660 L 620 684 L 460 684 L 460 716', head: true }
+      ],
+      badge: { x: 592, y: 680 },
+      from: ['muse-bridge'],
+      to: ['chat-service']
     },
     {
       id: 9,
@@ -112,7 +139,8 @@
       ],
       badge: { x: 341, y: 850 },
       from: ['muse-bridge'],
-      to: ['muse-side-chat']
+      to: ['muse-side-chat'],
+      via: ['muse-cli']
     },
     {
       id: 10,
@@ -127,15 +155,21 @@
     },
     {
       id: 11,
-      segments: [{ d: 'M 936 540 L 1006 540', head: true }],
+      segments: [
+        { d: 'M 936 540 L 1006 540', head: true },
+        { d: 'M 640 440 L 640 354' },
+        { d: 'M 596 326 L 520 326' },
+        { d: 'M 390 326 L 296 326', head: true }
+      ],
       badge: { x: 971, y: 540 },
       from: ['chat-service'],
-      to: ['sqlite']
+      to: ['sqlite', 'browser'],
+      via: ['chat-ui', 'serve']
     }
   ];
 
   const current = $derived(arrows.find((a) => a.id === step) ?? arrows[0]);
-  const hot = $derived(new Set([...current.from, ...current.to]));
+  const hot = $derived(new Set([...current.from, ...current.to, ...(current.via ?? [])]));
 
   function isBlockHot(id: string): boolean {
     return hot.has(id);
@@ -165,17 +199,17 @@
     </defs>
 
     <!-- Containers -->
+    <!-- Public website: same phone, served through Funnel, greyed, no connection to the private chat -->
     <g>
-      <!-- Public website: separate, greyed, no connection to the private chat -->
-      <rect x="16" y="16" width="300" height="150" rx="14" fill="none" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="6 5" opacity="0.75" />
-      <text x="32" y="38" class="container-title muted">{de ? 'Öffentliche Website' : 'Public website'}</text>
-      <rect x="38" y="50" width="256" height="40" rx="8" fill="var(--card)" stroke="var(--line)" opacity="0.75" />
-      <text x="166" y="75" text-anchor="middle" class="block-label muted">Tailscale Funnel</text>
-      <rect x="38" y="98" width="256" height="44" rx="8" fill="var(--card)" stroke="var(--line)" opacity="0.75" />
-      <text x="166" y="125" text-anchor="middle" class="block-label muted">
+      <rect x="880" y="830" width="300" height="130" rx="14" fill="none" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="6 5" opacity="0.75" />
+      <text x="896" y="854" class="container-title muted">{de ? 'Öffentliche Website' : 'Public website'}</text>
+      <rect x="896" y="864" width="268" height="32" rx="8" fill="var(--card)" stroke="var(--line)" opacity="0.75" />
+      <text x="1030" y="885" text-anchor="middle" class="block-label muted">Tailscale Funnel</text>
+      <rect x="896" y="902" width="268" height="32" rx="8" fill="var(--card)" stroke="var(--line)" opacity="0.75" />
+      <text x="1030" y="923" text-anchor="middle" class="block-label muted">
         {de ? 'Öffentliche Seiten & diese Spez.' : 'Public pages & this spec'}
       </text>
-      <text x="166" y="159" text-anchor="middle" class="tiny muted">
+      <text x="1030" y="950" text-anchor="middle" class="tiny muted">
         {de ? 'kein Pfeil zum privaten Chat' : 'no arrow to the private chat'}
       </text>
     </g>
@@ -200,7 +234,12 @@
 
     <!-- Muse side chat: outside the phone and outside the tailnet -->
     <rect x="16" y="668" width="300" height="280" rx="12" fill="color-mix(in srgb, var(--card) 45%, transparent)" stroke="var(--line)" stroke-width="1.5" stroke-dasharray="6 5" />
-    <text x="32" y="694" class="container-title">{de ? 'Muse-Seitenchat (außerhalb des Telefons)' : 'Muse side chat (outside phone)'}</text>
+    {#if de}
+      <text x="32" y="690" class="container-title">Muse-Seitenchat</text>
+      <text x="32" y="706" class="sub-label">(außerhalb des Telefons)</text>
+    {:else}
+      <text x="32" y="694" class="container-title">Muse side chat (outside phone)</text>
+    {/if}
 
     <!-- Chat service container block and its router sub-block -->
     <g>
@@ -223,10 +262,10 @@
       {/each}
     </g>
 
-    <!-- Hermes API block with the Hermes agent inside -->
+    <!-- Hermes API block adjacent to the Hermes agent block -->
     <g>
-      <rect x="840" y="720" width="340" height="140" rx="12" class={isBlockHot('hermes-api') ? 'block-rect active' : 'block-rect'} />
-      <text x="856" y="746" class="block-label strong" text-anchor="start">Hermes API</text>
+      <rect x="840" y="730" width="120" height="64" rx="10" class={isBlockHot('hermes-api') ? 'block-rect active' : 'block-rect'} />
+      <text x="900" y="767" text-anchor="middle" class="block-label">Hermes API</text>
     </g>
 
     <!-- Plain blocks -->

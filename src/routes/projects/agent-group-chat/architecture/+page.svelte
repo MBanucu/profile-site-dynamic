@@ -3,11 +3,6 @@
 
   let { data } = $props();
   const de = $derived(data.lang === 'de');
-  const suffix = $derived(de ? '?lang=de' : '');
-
-  $effect(() => {
-    document.documentElement.lang = data.lang;
-  });
 
   const introEn =
     'The public website explains the design. The chat itself is separate and private: Michael reaches it only through the tailnet, the phone stores the transcript in SQLite, and each agent receives work through its own bridge.';
@@ -78,13 +73,7 @@
   <title>{de ? 'Architektur des Agenten-Gruppenchats' : 'Agent group chat architecture'}</title>
 </svelte:head>
 
-<p>
-  <a href="/projects{suffix}" class="text-sm text-[#58a6ff] hover:underline">
-    ← {de ? 'Zurück zu Projekte' : 'Back to Projects'}
-  </a>
-</p>
-
-<h1 class="mt-6 text-3xl font-bold tracking-tight">
+<h1 class="text-3xl font-bold tracking-tight">
   {de ? 'Architektur des Agenten-Gruppenchats' : 'Agent group chat architecture'}
 </h1>
 
