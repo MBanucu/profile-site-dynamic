@@ -103,5 +103,13 @@ export const PROJECTS: Project[] = [
     detail_en: 'Public design specification for a private chat room hosted on Michael\'s phone for Michael, Hermes, and Muse, with server-side routing, delivery leases, and loop prevention. Defaults await confirmation; chat not live yet.',
     detail_de: 'Öffentliche Design-Spezifikation für einen privaten Chatraum auf Michaels Telefon für Michael, Hermes und Muse, mit serverseitigem Routing, Zustellungs-Leases und Schleifenschutz. Vorgaben warten auf Bestätigung; Chat noch nicht live.',
     category: 'AI agents', url: ''
+  },
+  {
+    slug: 'hermes-assistant', name_en: 'Hermes as personal assistant', name_de: 'Hermes als persönlicher Assistent',
+    summary_en: 'Plan for turning a Hermes Agent trial on my phone into my real personal assistant, with Muse as independent reviewer. Semantically zoomable architecture diagram and phased roadmap.',
+    summary_de: 'Plan, einen Hermes-Agent-Trial auf meinem Telefon in meinen echten persönlichen Assistenten zu verwandeln, mit Muse als unabhängigem Prüfer. Semantisch zoombares Architekturdiagramm und Phasen-Fahrplan.',
+    detail_en: 'Zoomable architecture diagram and roadmap for Hermes as personal assistant: config hygiene first, memory rebuild, policy file and kill switch, one tailnet channel with quiet watches, shadow-mode mail drafting with structural read/send separation, cost model, and vault last. Promotion is phased and reversible, with Muse keeping independent review and fallback.',
+    detail_de: 'Zoombares Architekturdiagramm und Fahrplan für Hermes als persönlichen Assistenten: Konfig-Hygiene zuerst, Gedächtnis-Neubau, Regeldatei und Notausschalter, ein Tailnet-Kanal mit stillen Wachen, Mail-Entwürfe im Schattenbetrieb mit struktureller Lese-/Sende-Trennung, Kostenmodell und Tresor zuletzt. Die Beförderung läuft in Phasen und bleibt umkehrbar, Muse behält unabhängige Prüfung und Rückfallebene.',
+    category: 'AI agents', url: ''
   }
 ];
