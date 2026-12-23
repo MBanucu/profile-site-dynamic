@@ -7,3 +7,5 @@ backups/
 stats-token
 daily-salt
 .env
+
+.freebuff/
