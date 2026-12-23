@@ -3,6 +3,7 @@
 # Supervised: if the Node process dies (Android background killing under
 # load), restart it after two seconds and log the exit code.
 cd "$HOME/profile-site-prototype" || exit 1
+echo $$ > prototype.pid
 termux-wake-lock 2>/dev/null || true
 export HOST=127.0.0.1
 export PORT=18082

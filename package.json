@@ -4,9 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite dev --host 127.0.0.1 --port 18082",
-    "build": "vite build",
-    "preview": "vite preview --host 127.0.0.1 --port 18082",
+    "dev": "node node_modules/vite/bin/vite.js dev --host 127.0.0.1 --port 18082",
+    "build": "node node_modules/vite/bin/vite.js build",
+    "preview": "node node_modules/vite/bin/vite.js preview --host 127.0.0.1 --port 18082",
     "start": "HOST=127.0.0.1 PORT=18082 node build/index.js",
     "check": "svelte-kit sync && tsc --noEmit"
   },
