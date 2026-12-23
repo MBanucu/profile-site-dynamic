@@ -9,9 +9,19 @@ if [ -f prototype.pid ]; then
   kill "$(cat prototype.pid)" 2>/dev/null
 fi
 # Fallback for supervisors started before the pidfile existed, plus the
-# Node child, whose command line is unambiguous.
+# Node child. Guarded three ways, because pgrep -f also matches any shell
+# whose command text merely mentions the pattern (a test command embedding
+# "pgrep ... build/index.js" once got its own calling shell killed):
+# never this script or its parent, only processes actually executing sh or
+# node, and never a command line that mentions pgrep or restart.sh.
 for pid in $(pgrep -f 'profile-site-prototype/start.sh|build/index.js'); do
-  if [ "$pid" != "$$" ]; then kill "$pid" 2>/dev/null; fi
+  if [ "$pid" = "$$" ] || [ "$pid" = "$PPID" ]; then continue; fi
+  comm=$(cat "/proc/$pid/comm" 2>/dev/null)
+  case "$comm" in sh | bash | node) ;; *) continue ;; esac
+  if tr '\0' ' ' < "/proc/$pid/cmdline" 2>/dev/null | grep -q 'pgrep\|restart\.sh'; then
+    continue
+  fi
+  kill "$pid" 2>/dev/null
 done
 
 # Wait until port 18082 is actually free, so the new supervisor does not
