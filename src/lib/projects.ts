@@ -95,5 +95,13 @@ export const PROJECTS: Project[] = [
     detail_en: 'Bachelor thesis at University of Stuttgart: optimized Schwarz domain decomposition in magnetostatics, FEM with COMSOL, gradient-method coil optimisation.',
     detail_de: 'Bachelorarbeit an der Universität Stuttgart: optimierte Schwarz-Gebietszerlegung in der Magnetostatik, FEM mit COMSOL, Gradientenverfahren zur Spulenoptimierung.',
     category: 'Simulation', url: 'https://github.com/MBanucu/application'
+  },
+  {
+    slug: 'agent-group-chat', name_en: 'Agent group chat', name_de: 'Gruppenchat mit Agenten',
+    summary_en: 'A private three-way chat design for Michael, Hermes, and Muse, with server-side routing, delivery leases, and loop prevention. Design specification; chat not live yet.',
+    summary_de: 'Design für einen privaten Dreier-Chat für Michael, Hermes und Muse, mit serverseitigem Routing, Zustellungs-Leases und Schleifenschutz. Design-Spezifikation; Chat noch nicht live.',
+    detail_en: 'Public design specification for a private chat room hosted on Michael\'s phone for Michael, Hermes, and Muse, with server-side routing, delivery leases, and loop prevention. Defaults await confirmation; chat not live yet.',
+    detail_de: 'Öffentliche Design-Spezifikation für einen privaten Chatraum auf Michaels Telefon für Michael, Hermes und Muse, mit serverseitigem Routing, Zustellungs-Leases und Schleifenschutz. Vorgaben warten auf Bestätigung; Chat noch nicht live.',
+    category: 'AI agents', url: ''
   }
 ];
