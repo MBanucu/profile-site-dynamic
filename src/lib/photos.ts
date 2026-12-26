@@ -74,7 +74,8 @@ export const PORTRAITS: GalleryPhoto[] = [
     src: '/photos/portrait-2012.jpg', width: 1094, height: 1400, year: '2012',
     en: 'Portrait', de: 'Porträt',
     altEn: 'Michael Banucu, frontal portrait from 2012',
-    altDe: 'Michael Banucu, frontales Porträt von 2012'
+    altDe: 'Michael Banucu, frontales Porträt von 2012',
+    position: '50% 25%'
   }
 ];
 
