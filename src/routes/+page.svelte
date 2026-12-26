@@ -44,9 +44,9 @@
 
 <header class="text-center">
   <img
-    src="https://avatars.githubusercontent.com/u/23436598?v=4"
+    src="/avatar.jpg"
     alt="Michael Banucu"
-    width="112" height="112"
+    width="600" height="600"
     class="mx-auto h-28 w-28 rounded-full border-2 border-[var(--line)] object-cover"
   />
   <h1 class="mt-5 text-4xl font-bold tracking-tight sm:text-5xl">Michael Banucu</h1>
