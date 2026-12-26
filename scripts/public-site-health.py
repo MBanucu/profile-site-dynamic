@@ -49,6 +49,9 @@ GH_REPO = "MBanucu/profile-site-dynamic"
 GH_WORKFLOW = "uptime-check.yml"
 GITHUB_FRESH_SECONDS = 12 * 3600
 GITHUB_REALERT_SECONDS = 12 * 3600
+# A single public-probe timeout is a common transient; only treat it as a
+# public outage once it repeats on consecutive runs.
+PUBLIC_FAILURE_THRESHOLD = 2
 
 STATE_DIR = HOME / ".local" / "state"
 STATE_FILE = STATE_DIR / "hermes-public-site-health.json"
@@ -299,7 +302,7 @@ def check_github_cron() -> tuple[bool, str, str]:
         return (
             False,
             f"stale:{rid}",
-            f"latest scheduled run {rid} succeeded but was {age_txt} ago (expected every 5m; threshold 20m)",
+            f"latest scheduled run {rid} succeeded but was {age_txt} (expected every 5m; threshold {GITHUB_FRESH_SECONDS // 3600}h)",
         )
     return True, f"ok:{rid}", f"latest scheduled run {rid} succeeded ({age_txt})"
 
@@ -417,7 +420,6 @@ def main() -> int:
 
     problems: list[str] = []
     actions: list[str] = []
-    tailscaled_restarted = False
 
     if not health_ok:
         problems.append(f"local site health failed ({health_detail})")
@@ -427,7 +429,6 @@ def main() -> int:
     if not backend_ok:
         problems.append(f"tailscaled not running ({backend_detail})")
         backend_ok, backend_detail = restart_tailscaled(actions)
-        tailscaled_restarted = True
         if backend_ok:
             serve_ok, serve_detail = check_serve_config()
 
@@ -455,36 +456,32 @@ def main() -> int:
             if not all_ok and not failing:
                 public_detail = "no public URLs checked"
 
-    # If everything local is healthy but the public URL still fails, try one
-    # tailscaled reconnect (rate-limited to avoid reconnect loops).
-    if (
-        not public_ok
-        and health_ok
+    # A single failed public probe while the local stack is healthy is usually
+    # a transient timeout. Treat it as a public outage only when it repeats on
+    # consecutive runs. Local faults above are still repaired and reported on
+    # the first failure.
+    raw_ok = bool(health_ok and backend_ok and serve_ok and public_ok)
+    consecutive_failures = (
+        0 if raw_ok else int(prev.get("consecutive_failures") or 0) + 1
+    )
+    public_pending = bool(
+        health_ok
         and backend_ok
         and serve_ok
-        and not tailscaled_restarted
-        and started - float(prev.get("last_tailscaled_restart_ts") or 0) >= 300
+        and public_results
+        and not public_ok
+        and not actions
+        and consecutive_failures < PUBLIC_FAILURE_THRESHOLD
+    )
+    if (
+        health_ok
+        and backend_ok
+        and serve_ok
+        and not public_ok
+        and not public_pending
     ):
         problems.append(f"public URL unreachable ({public_detail})")
-        backend_ok, backend_detail = restart_tailscaled(actions)
-        tailscaled_restarted = True
-        if backend_ok:
-            serve_ok, serve_detail = check_serve_config()
-            if not serve_ok:
-                problems.append(f"Funnel 443 config wrong after restart ({serve_detail})")
-                actions.append(restore_funnel())
-                serve_ok, serve_detail = check_serve_config()
-            if serve_ok:
-                for url in PUBLIC_URLS:
-                    ok, detail = check_public(url)
-                    public_results[url] = (ok, detail)
-                all_ok = all(v[0] for v in public_results.values())
-                public_ok = all_ok
-                failing = [f"{u}: {d}" for u, (ok, d) in public_results.items() if not ok]
-                public_detail = "; ".join(failing) if failing else "all public URLs ok"
-        prev["last_tailscaled_restart_ts"] = started
-
-    final_ok = bool(health_ok and backend_ok and serve_ok and public_ok)
+    final_ok = raw_ok or public_pending
     github_ok, github_key, github_detail = check_github_cron()
     if not final_ok and not public_ok and public_detail.startswith("not checked"):
         problems.append("public URL not checked because local stack unhealthy")
@@ -578,8 +575,7 @@ def main() -> int:
         "github_key": github_key,
         "github_detail": github_detail,
         "last_github_alert_ts": github_last_alert,
-        "consecutive_failures": 0 if final_ok else int(prev.get("consecutive_failures") or 0) + 1,
-        "last_tailscaled_restart_ts": prev.get("last_tailscaled_restart_ts"),
+        "consecutive_failures": consecutive_failures,
         "duration_seconds": round(time.time() - started, 2),
     }
     save_state(new_state)
