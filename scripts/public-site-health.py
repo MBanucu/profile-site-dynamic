@@ -47,8 +47,8 @@ TS_BIN = HOME / "bin" / "tailscale"
 GH_BIN = "/data/data/com.termux/files/usr/bin/gh"
 GH_REPO = "MBanucu/profile-site-dynamic"
 GH_WORKFLOW = "uptime-check.yml"
-GITHUB_FRESH_SECONDS = 7 * 3600
-GITHUB_REALERT_SECONDS = 7 * 3600
+GITHUB_FRESH_SECONDS = 12 * 3600
+GITHUB_REALERT_SECONDS = 12 * 3600
 
 STATE_DIR = HOME / ".local" / "state"
 STATE_FILE = STATE_DIR / "hermes-public-site-health.json"
