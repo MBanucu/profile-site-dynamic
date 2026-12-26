@@ -19,8 +19,8 @@
       : 'Newest first: two 2025 portraits (GitHub profile and portrait), the 2019 studio session in colour and black-and-white, application portraits from 2018 and 2016, and a portrait from 2012.'}
   </p>
   <div class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-    {#each PORTRAITS as photo (photo.src)}
-      <figure class="overflow-hidden rounded-xl border border-[var(--line)] bg-[var(--card)]">
+    {#each PORTRAITS as photo, i (photo.src)}
+      <figure class="overflow-hidden rounded-xl border border-[var(--line)] bg-[var(--card)] {i === PORTRAITS.length - 1 && PORTRAITS.length % 3 === 1 ? 'lg:col-start-2' : ''}">
         <a href={photo.src} target="_blank" rel="noopener" class="block aspect-square overflow-hidden" aria-label={de ? photo.altDe : photo.altEn}>
           <img
             src={photo.src}
