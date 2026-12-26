@@ -15,8 +15,8 @@
   <h2 class="text-2xl font-semibold">{de ? 'Porträts' : 'Portraits'}</h2>
   <p class="mt-2 text-[var(--muted)]">
     {de
-      ? 'Neueste zuerst: ein Porträt von 2025, der Studiotermin 2019 in Farbe und Schwarz-Weiß, Bewerbungsporträts von 2018 und 2016 und ein Porträt von 2012.'
-      : 'Newest first: a 2025 portrait, the 2019 studio session in colour and black-and-white, application portraits from 2018 and 2016, and a portrait from 2012.'}
+      ? 'Neueste zuerst: zwei Porträts von 2025 (GitHub-Profil und Porträt), der Studiotermin 2019 in Farbe und Schwarz-Weiß, Bewerbungsporträts von 2018 und 2016 und ein Porträt von 2012.'
+      : 'Newest first: two 2025 portraits (GitHub profile and portrait), the 2019 studio session in colour and black-and-white, application portraits from 2018 and 2016, and a portrait from 2012.'}
   </p>
   <div class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
     {#each PORTRAITS as photo (photo.src)}

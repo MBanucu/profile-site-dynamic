@@ -12,6 +12,13 @@ export type GalleryPhoto = {
 
 export const PORTRAITS: GalleryPhoto[] = [
   {
+    src: '/photos/portrait-2025-github.jpg', width: 1043, height: 1400, year: '2025',
+    en: 'GitHub profile portrait', de: 'GitHub-Profilporträt',
+    altEn: 'Michael Banucu, portrait used on his GitHub profile, from December 2025',
+    altDe: 'Michael Banucu, Porträt für sein GitHub-Profil, von Dezember 2025',
+    position: '50% 75%'
+  },
+  {
     src: '/photos/portrait-2025.jpg', width: 1173, height: 1400, year: '2025',
     en: 'Portrait', de: 'Porträt',
     altEn: 'Michael Banucu, frontal portrait from 2025',
