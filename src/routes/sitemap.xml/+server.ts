@@ -5,7 +5,7 @@ import type { RequestHandler } from './$types';
 
 export const GET: RequestHandler = async ({ url }) => {
   const paths = [
-    '/', '/work', '/projects', '/education', '/timeline', '/how-it-works',
+    '/', '/work', '/projects', '/education', '/timeline', '/gallery', '/how-it-works',
     '/contact', '/imprint', '/privacy',
     ...JOBS.map((j) => `/work/${j.slug}`),
     ...PROJECTS.map((p) => `/projects/${p.slug}`),

@@ -10,6 +10,7 @@
     { href: '/projects', en: 'Projects', de: 'Projekte' },
     { href: '/education', en: 'Education', de: 'Ausbildung' },
     { href: '/timeline', en: 'Timeline', de: 'Zeitstrahl' },
+    { href: '/gallery', en: 'Gallery', de: 'Galerie' },
     { href: '/how-it-works', en: 'How this site works', de: 'So funktioniert diese Seite' },
     { href: '/contact', en: 'Contact', de: 'Kontakt' }
   ];
@@ -56,18 +57,18 @@
   </a>
 
   <header class="sticky top-0 z-10 border-b border-[var(--line)] bg-[var(--bg)]/85 backdrop-blur-md">
-    <div class="mx-auto flex max-w-5xl items-center gap-3 px-4 py-3">
+    <div class="mx-auto flex max-w-5xl items-center gap-2 px-4 py-3">
       <a href="/{suffix}" class="flex items-center gap-2.5 font-bold whitespace-nowrap">
         <span class="grid h-8 w-8 place-items-center rounded-lg bg-[#1f6feb] text-sm text-white">MB</span>
         <span class="hidden sm:inline">Michael Banucu</span>
       </a>
 
-      <nav aria-label={de ? 'Hauptnavigation' : 'Main navigation'} class="ml-auto hidden items-center gap-1 lg:flex">
+      <nav aria-label={de ? 'Hauptnavigation' : 'Main navigation'} class="ml-auto hidden items-center gap-0.5 lg:flex">
         {#each NAV as item (item.href)}
           <a
             href="{item.href}{suffix}"
             aria-current={isActive(item.href) ? 'page' : undefined}
-            class="rounded-full px-3 py-1.5 text-sm whitespace-nowrap transition {isActive(item.href)
+            class="rounded-full px-2.5 py-1.5 text-sm whitespace-nowrap transition {isActive(item.href)
               ? 'bg-[#1f6feb] font-semibold text-white'
               : 'text-[var(--text2)] hover:bg-[var(--hover)] hover:text-[var(--text)]'}"
           >
