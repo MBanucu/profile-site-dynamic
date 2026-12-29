@@ -16,21 +16,42 @@ jobs:
   reachability:
     runs-on: ubuntu-latest
     timeout-minutes: 3
+    strategy:
+      fail-fast: false
+      matrix:
+        url:
+          - https://michaelbanucu.is-a.dev/
+          - https://michaelbanucu.pages.dev/
     steps:
       - name: Check the public profile website
+        env:
+          URL: ${{ matrix.url }}
         run: |
           set -euo pipefail
-          url="https://phone-router-phone.taila03a31.ts.net/"
           body="$(mktemp)"
-          status="$(curl -sS -L --connect-timeout 10 --max-time 25 --retry 3 --retry-delay 5 --retry-all-errors -o "$body" -w '%{http_code}' "$url")"
+          status="$(curl -sS -L --connect-timeout 10 --max-time 25 --retry 1 --retry-delay 5 --retry-all-errors -o "$body" -w '%{http_code}' "$URL" || true)"
+          path="default"
+          ok=0
+          if [ "$status" = "200" ] && grep -q "Michael Banucu" "$body"; then
+            ok=1
+          fi
+          if [ "$ok" -eq 0 ]; then
+            body4="$(mktemp)"
+            default_status="$status"
+            status="$(curl -sS -L -4 --connect-timeout 10 --max-time 25 --retry 1 --retry-delay 5 --retry-all-errors -o "$body4" -w '%{http_code}' "$URL" || true)"
+            path="IPv4 retry (default HTTP $default_status)"
+            body="$body4"
+            if [ "$status" = "200" ] && grep -q "Michael Banucu" "$body"; then
+              ok=1
+            fi
+          fi
           bytes="$(wc -c < "$body" | tr -d ' ')"
-          echo "HTTP $status, $bytes bytes from $url at $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          echo "HTTP $status, $bytes bytes from $URL via $path at $(date -u +%Y-%m-%dT%H:%M:%SZ)"
           {
             echo "### Public site uptime check"
-            echo "- URL: $url"
-            echo "- HTTP status: $status"
+            echo "- URL: $URL"
+            echo "- HTTP status: $status ($path)"
             echo "- Body bytes: $bytes"
             echo "- Checked at: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
           } >> "$GITHUB_STEP_SUMMARY"
-          test "$status" = "200"
-          grep -q "Michael Banucu" "$body"
+          test "$ok" = "1"
