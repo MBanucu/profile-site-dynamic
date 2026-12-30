@@ -124,14 +124,15 @@
     setTimeout(() => (generated = false), 2000);
   }
 
-  // Update preview on any form change
+  // Debounced preview update: only refresh after user stops typing
   $effect(() => {
-    // Touch all state variables to track them
+    // Track all state variables to re-run on any change
     landlordName; landlordAddress; landlordPhone; landlordEmail;
     propertyAddress; propertyType; livingArea; rooms;
     coldRent; coldOperating; heating; warmRent; deposit; depositInstallments;
     startDate; term; noticePeriod; tenantName; notes; de;
-    updatePreview();
+    const timer = setTimeout(() => updatePreview(), 300);
+    return () => clearTimeout(timer);
   });
 </script>
 
