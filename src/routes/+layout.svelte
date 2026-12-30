@@ -58,13 +58,13 @@
   </a>
 
   <header class="sticky top-0 z-10 border-b border-[var(--line)] bg-[var(--bg)]/85 backdrop-blur-md">
-    <div class="mx-auto flex max-w-5xl items-center gap-2 px-4 py-3">
+    <div class="mx-auto flex max-w-6xl items-center gap-2 px-4 py-3">
       <a href="/{suffix}" class="flex items-center gap-2.5 font-bold whitespace-nowrap">
         <span class="grid h-8 w-8 place-items-center rounded-lg bg-[#1f6feb] text-sm text-white">MB</span>
         <span class="hidden sm:inline">Michael Banucu</span>
       </a>
 
-      <nav aria-label={de ? 'Hauptnavigation' : 'Main navigation'} class="ml-auto hidden items-center gap-0.5 lg:flex">
+      <nav aria-label={de ? 'Hauptnavigation' : 'Main navigation'} class="ml-auto hidden items-center gap-0.5 xl:flex">
         {#each NAV as item (item.href)}
           <a
             href="{item.href}{suffix}"
@@ -81,7 +81,7 @@
       <button
         type="button" onclick={toggleTheme}
         aria-label={de ? 'Farbschema wechseln' : 'Toggle colour theme'}
-        class="ml-auto rounded-md px-2 py-1 text-base lg:ml-2"
+        class="ml-auto rounded-md px-2 py-1 text-base xl:ml-2"
       >{light ? '☀️' : '🌙'}</button>
       <div class="flex items-center gap-1" role="group" aria-label={de ? 'Sprache' : 'Language'}>
         <a
@@ -96,7 +96,7 @@
         >DE</a>
       </div>
 
-      <details class="relative lg:hidden">
+      <details class="relative xl:hidden">
         <summary
           class="cursor-pointer list-none rounded-lg border border-[var(--line)] px-3 py-1.5 text-sm select-none [&::-webkit-details-marker]:hidden"
           aria-label={de ? 'Menü öffnen' : 'Open menu'}
