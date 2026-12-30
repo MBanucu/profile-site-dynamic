@@ -29,6 +29,7 @@
   let offerHash = $state('');
   let linkCopied = $state(false);
   let offerLoaded = $state(false);
+  let generated = $state(false);
 
   // Base64url encode/decode helpers (UTF-8 safe via TextEncoder/TextDecoder)
   function base64urlEncode(str: string): string {
@@ -119,7 +120,7 @@
   async function generateAndCopyLink() {
     const hash = buildOfferHash();
     offerHash = hash;
-    const langParam = de ? '?lang=de' : '';
+    const langParam = `?lang=${data.lang}`;
     const url = `${window.location.origin}${window.location.pathname}${langParam}#offer=${hash}`;
     try {
       await navigator.clipboard.writeText(url);
