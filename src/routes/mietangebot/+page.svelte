@@ -30,9 +30,12 @@
   let linkCopied = $state(false);
   let offerLoaded = $state(false);
 
-  // Base64url encode/decode helpers
+  // Base64url encode/decode helpers (UTF-8 safe via TextEncoder/TextDecoder)
   function base64urlEncode(str: string): string {
-    return btoa(str)
+    const bytes = new TextEncoder().encode(str);
+    let binary = '';
+    for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+    return btoa(binary)
       .replace(/\+/g, '-')
       .replace(/\//g, '_')
       .replace(/=+$/, '');
@@ -40,7 +43,10 @@
   function base64urlDecode(str: string): string {
     let s = str.replace(/-/g, '+').replace(/_/g, '/');
     while (s.length % 4) s += '=';
-    return atob(s);
+    const binary = atob(s);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
   }
 
   // On mount: try to decode offer from URL hash and prefill form
@@ -113,7 +119,8 @@
   async function generateAndCopyLink() {
     const hash = buildOfferHash();
     offerHash = hash;
-    const url = `${window.location.origin}${window.location.pathname}#offer=${hash}`;
+    const langParam = de ? '?lang=de' : '';
+    const url = `${window.location.origin}${window.location.pathname}${langParam}#offer=${hash}`;
     try {
       await navigator.clipboard.writeText(url);
       linkCopied = true;
