@@ -25,10 +25,111 @@
   let tenantName = $state('Michael Banucu');
   let notes = $state('');
 
+  // Hash-coded offer data (base64 JSON in URL hash)
+  let offerHash = $state('');
+  let linkCopied = $state(false);
+  let offerLoaded = $state(false);
   let generated = $state(false);
+
+  // Base64url encode/decode helpers (UTF-8 safe via TextEncoder/TextDecoder)
+  function base64urlEncode(str: string): string {
+    const bytes = new TextEncoder().encode(str);
+    let binary = '';
+    for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+    return btoa(binary)
+      .replace(/\+/g, '-')
+      .replace(/\//g, '_')
+      .replace(/=+$/, '');
+  }
+  function base64urlDecode(str: string): string {
+    let s = str.replace(/-/g, '+').replace(/_/g, '/');
+    while (s.length % 4) s += '=';
+    const binary = atob(s);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
+
+  // On mount: try to decode offer from URL hash and prefill form
+  // Runs only once on the client to avoid SSR issues and re-runs
+  $effect(() => {
+    if (offerLoaded) return;
+    if (typeof window === 'undefined') return;
+    const match = window.location.hash.match(/^#offer=([a-zA-Z0-9_\-]+)$/);
+    if (match) {
+      try {
+        const raw = base64urlDecode(match[1]);
+        const parsed = JSON.parse(raw);
+        landlordName = parsed.landlordName || '';
+        landlordAddress = parsed.landlordAddress || '';
+        landlordPhone = parsed.landlordPhone || '';
+        landlordEmail = parsed.landlordEmail || '';
+        propertyAddress = parsed.propertyAddress || '';
+        propertyType = parsed.propertyType || '';
+        livingArea = parsed.livingArea || '';
+        rooms = parsed.rooms || '';
+        coldRent = parsed.coldRent || '';
+        coldOperating = parsed.coldOperating || '';
+        heating = parsed.heating || '';
+        warmRent = parsed.warmRent || '';
+        deposit = parsed.deposit || '';
+        depositInstallments = parsed.depositInstallments || '';
+        startDate = parsed.startDate || '';
+        term = parsed.term || 'unbefristet';
+        noticePeriod = parsed.noticePeriod || '';
+        tenantName = parsed.tenantName || 'Michael Banucu';
+        notes = parsed.notes || '';
+      } catch (e) {
+        // ignore invalid hash
+      }
+    }
+    offerLoaded = true;
+  });
 
   function num(v: string): string {
     return v.trim() || '—';
+  }
+
+  // Build a base64url-encoded hash of the current form state
+  function buildOfferHash(): string {
+    const data = {
+      landlordName,
+      landlordAddress,
+      landlordPhone,
+      landlordEmail,
+      propertyAddress,
+      propertyType,
+      livingArea,
+      rooms,
+      coldRent,
+      coldOperating,
+      heating,
+      warmRent,
+      deposit,
+      depositInstallments,
+      startDate,
+      term,
+      noticePeriod,
+      tenantName,
+      notes,
+    };
+    return base64urlEncode(JSON.stringify(data));
+  }
+
+  // Generate and copy the shareable link to clipboard
+  async function generateAndCopyLink() {
+    const hash = buildOfferHash();
+    offerHash = hash;
+    const langParam = `?lang=${data.lang}`;
+    const url = `${window.location.origin}${window.location.pathname}${langParam}#offer=${hash}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      linkCopied = true;
+      setTimeout(() => (linkCopied = false), 2000);
+    } catch {
+      // fallback: just set the hash in URL manually
+      window.location.hash = `#offer=${hash}`;
+    }
   }
 
   function buildDoc(): jsPDF {
@@ -117,7 +218,6 @@
     generated = true;
     setTimeout(() => (generated = false), 2000);
   }
-
 
 </script>
 
@@ -240,6 +340,23 @@
     <button type="submit" class="rounded-full bg-[#238636] px-6 py-2.5 font-semibold text-white transition hover:bg-[#2ea043]">
       {de ? 'PDF herunterladen' : 'Download PDF'}
     </button>
+
+    <div class="mt-4 space-y-2">
+      <button type="button" onclick={generateAndCopyLink}
+        class="rounded-full border border-[var(--line)] bg-[var(--card)] px-6 py-2.5 font-semibold text-[var(--text)] transition hover:bg-[var(--line)]">
+        {de ? 'Link kopieren' : 'Copy link'}
+      </button>
+      {#if linkCopied}
+        <p class="text-sm text-[#3fb950]" role="status">
+          {de ? 'Link in Zwischenablage kopiert.' : 'Link copied to clipboard.'}
+        </p>
+      {/if}
+      {#if offerHash}
+        <p class="text-xs text-[var(--muted)] break-all">
+          {de ? 'Angebot-Code' : 'Offer code'}: {offerHash}
+        </p>
+      {/if}
+    </div>
 
     {#if generated}
       <p class="text-sm text-[#3fb950]" role="status">
