@@ -125,17 +125,14 @@
   }
 
   // Debounced preview update: only refresh after user stops typing
-  let debounceTimer: ReturnType<typeof setTimeout> | undefined;
   $effect(() => {
     // Track all state variables to re-run on any change
     landlordName; landlordAddress; landlordPhone; landlordEmail;
     propertyAddress; propertyType; livingArea; rooms;
     coldRent; coldOperating; heating; warmRent; deposit; depositInstallments;
     startDate; term; noticePeriod; tenantName; notes; de;
-    clearTimeout(debounceTimer);
-    debounceTimer = setTimeout(() => {
-      updatePreview();
-    }, 300);
+    const timer = setTimeout(() => updatePreview(), 300);
+    return () => clearTimeout(timer);
   });
 </script>
 
