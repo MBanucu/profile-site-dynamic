@@ -16,7 +16,8 @@ const REDIRECTS: Record<string, string> = {
   '/freebuff-discussions.html': '/projects/freebuff',
   '/freebuff-pull-requests.html': '/projects/freebuff',
   '/freebuff-documentation.html': '/projects/freebuff',
-  '/lifecycle.html': '/projects/freebuff'
+  '/lifecycle.html': '/projects/freebuff',
+  '/mietangebot': '/housing/mietangebot'
 };
 
 export const handle: Handle = async ({ event, resolve }) => {

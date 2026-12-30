@@ -13,7 +13,7 @@
     { href: '/gallery', en: 'Gallery', de: 'Galerie' },
     { href: '/how-it-works', en: 'How this site works', de: 'So funktioniert diese Seite' },
     { href: '/contact', en: 'Contact', de: 'Kontakt' },
-    { href: '/mietangebot', en: 'Rental offer', de: 'Mietangebot' }
+    { href: '/housing', en: 'Housing', de: 'Wohnen' }
   ];
   const FOOTER = [
     { href: '/imprint', en: 'Imprint', de: 'Impressum' },
