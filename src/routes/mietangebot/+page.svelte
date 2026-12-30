@@ -25,7 +25,6 @@
   let tenantName = $state('Michael Banucu');
   let notes = $state('');
 
-  let previewUrl = $state('');
   let generated = $state(false);
 
   function num(v: string): string {
@@ -112,11 +111,6 @@
     return doc;
   }
 
-  function updatePreview() {
-    const doc = buildDoc();
-    previewUrl = doc.output('datauristring');
-  }
-
   function downloadPdf() {
     const doc = buildDoc();
     doc.save('mietangebot.pdf');
@@ -124,23 +118,14 @@
     setTimeout(() => (generated = false), 2000);
   }
 
-  // Debounced preview update: only refresh after user stops typing
-  $effect(() => {
-    // Track all state variables to re-run on any change
-    landlordName; landlordAddress; landlordPhone; landlordEmail;
-    propertyAddress; propertyType; livingArea; rooms;
-    coldRent; coldOperating; heating; warmRent; deposit; depositInstallments;
-    startDate; term; noticePeriod; tenantName; notes; de;
-    const timer = setTimeout(() => updatePreview(), 300);
-    return () => clearTimeout(timer);
-  });
+
 </script>
 
 <h1 class="text-3xl font-bold tracking-tight">{de ? 'Mietangebot-Generator' : 'Rental Offer Generator'}</h1>
 <p class="mt-3 max-w-2xl text-[var(--muted)]">
-  {de
-    ? 'Füllen Sie die Parameter aus. Die PDF-Vorschau aktualisiert sich in Echtzeit.'
-    : 'Fill in the parameters. The PDF preview updates in real time.'}
+      {de
+    ? 'Füllen Sie die Parameter aus. Die Vorschau aktualisiert sich in Echtzeit.'
+    : 'Fill in the parameters. The preview updates in real time.'}
 </p>
 
 <div class="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-2">
@@ -263,19 +248,65 @@
     {/if}
   </form>
 
-  <!-- Live preview -->
-  <div class="sticky top-20 h-[calc(100vh-6rem)]">
+  <!-- Live HTML preview (updates in real time, no iframe refresh) -->
+  <div class="sticky top-20 h-[calc(100vh-6rem)] max-w-2xl mx-auto">
     <h2 class="text-xl font-semibold mb-3">{de ? 'Vorschau' : 'Preview'}</h2>
-    {#if previewUrl}
-      <iframe
-        src={previewUrl}
-        title={de ? 'PDF-Vorschau' : 'PDF preview'}
-        class="w-full h-full rounded-xl border border-[var(--line)] bg-white"
-      ></iframe>
-    {:else}
-      <div class="flex items-center justify-center h-full rounded-xl border border-[var(--line)] bg-[var(--card)] text-[var(--muted)]">
-        {de ? 'Vorschau wird geladen…' : 'Loading preview…'}
+    <div class="bg-white rounded-xl p-6 shadow-md overflow-y-auto h-full"
+      style="color: #1f2937">
+      <h3 class="text-lg font-bold mb-4">{de ? 'Mietangebot (unverbindlich)' : 'Rental Offer (non-binding)'}</h3>
+
+      <div class="space-y-4 text-sm">
+        <div>
+          <h4 class="font-semibold text-base mb-1">{de ? 'Vermieter' : 'Landlord'}</h4>
+          <p>{de ? 'Name' : 'Name'}: {num(landlordName)}</p>
+          <p>{de ? 'Anschrift' : 'Address'}: {num(landlordAddress)}</p>
+          <p>{de ? 'Telefon' : 'Phone'}: {num(landlordPhone)}</p>
+          <p>E-Mail: {num(landlordEmail)}</p>
+        </div>
+
+        <div>
+          <h4 class="font-semibold text-base mb-1">{de ? 'Objekt' : 'Property'}</h4>
+          <p>{de ? 'Anschrift' : 'Address'}: {num(propertyAddress)}</p>
+          <p>{de ? 'Art' : 'Type'}: {num(propertyType)}</p>
+          <p>{de ? 'Wohnfläche' : 'Living area'}: {num(livingArea)}{livingArea ? ' m²' : ''}</p>
+          <p>{de ? 'Zimmer' : 'Rooms'}: {num(rooms)}</p>
+        </div>
+
+        <div>
+          <h4 class="font-semibold text-base mb-1">{de ? 'Miete' : 'Rent'}</h4>
+          <p>{de ? 'Kaltmiete (monatlich)' : 'Cold rent (monthly)'}: {num(coldRent)}{coldRent ? ' €' : ''}</p>
+          <p>{de ? 'Kalte Nebenkosten (monatlich)' : 'Cold operating costs (monthly)'}: {num(coldOperating)}{coldOperating ? ' €' : ''}</p>
+          <p>{de ? 'Heizkosten (monatlich)' : 'Heating (monthly)'}: {num(heating)}{heating ? ' €' : ''}</p>
+          <p>{de ? 'Warmmiete gesamt (monatlich)' : 'Total warm rent (monthly)'}: {num(warmRent)}{warmRent ? ' €' : ''}</p>
+          <p>{de ? 'Kaution' : 'Deposit'}: {num(deposit)}{deposit ? ' €' : ''}</p>
+          <p>{de ? 'Kaution in Raten' : 'Deposit in installments'}: {num(depositInstallments)}</p>
+        </div>
+
+        <div>
+          <h4 class="font-semibold text-base mb-1">{de ? 'Vertragsdaten' : 'Contract details'}</h4>
+          <p>{de ? 'Mietbeginn' : 'Start date'}: {num(startDate)}</p>
+          <p>{de ? 'Mietdauer' : 'Term'}: {num(term)}</p>
+          <p>{de ? 'Kündigungsfrist' : 'Notice period'}: {num(noticePeriod)}</p>
+        </div>
+
+        <div>
+          <h4 class="font-semibold text-base mb-1">{de ? 'Mieter' : 'Tenant'}</h4>
+          <p>{de ? 'Name' : 'Name'}: {num(tenantName)}</p>
+        </div>
+
+        {#if notes.trim()}
+          <div>
+            <h4 class="font-semibold text-base mb-1">{de ? 'Anmerkungen' : 'Notes'}</h4>
+            <p class="whitespace-pre-wrap">{notes}</p>
+          </div>
+        {/if}
+
+        <p class="text-xs text-gray-500 mt-4">
+          {de
+            ? 'Dieses Mietangebot ist unverbindlich und dient der Kostenprüfung durch das Jobcenter Karlsruhe.'
+            : 'This rental offer is non-binding and is intended for cost review by the Jobcenter Karlsruhe.'}
+        </p>
       </div>
-    {/if}
+    </div>
   </div>
 </div>
