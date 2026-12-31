@@ -90,6 +90,88 @@
     return v.trim() || '—';
   }
 
+  // Shared A4 document layout. Both buildDoc() and the HTML preview use these
+  // items so content, order and positions stay the same.
+  // Units: millimetres from the top-left corner of the A4 page; sizes in pt.
+  type LayoutItem =
+    | { kind: 'text'; text: string; x: number; y: number; size: number }
+    | { kind: 'notes'; lines: string[]; x: number; y: number; size: number; width: number };
+
+  let measureDoc: jsPDF | null = null;
+  function splitNotes(text: string): string[] {
+    if (typeof window === 'undefined') return text.split(/\r?\n/);
+    measureDoc ??= new jsPDF();
+    return measureDoc.splitTextToSize(text, 170);
+  }
+
+  const layout = $derived.by<LayoutItem[]>(() => {
+    const items: LayoutItem[] = [];
+    const title = de ? 'Mietangebot (unverbindlich)' : 'Rental Offer (non-binding)';
+    items.push({ kind: 'text', text: title, x: 20, y: 20, size: 16 });
+    let y = 32;
+    const line = (label: string, value: string) => {
+      items.push({ kind: 'text', text: `${label}: ${value}`, x: 20, y, size: 10 });
+      y += 7;
+    };
+    const heading = (text: string) => {
+      items.push({ kind: 'text', text, x: 20, y, size: 12 });
+      y += 7;
+    };
+
+    heading(de ? 'Vermieter' : 'Landlord');
+    line('Name', num(landlordName));
+    line(de ? 'Anschrift' : 'Address', num(landlordAddress));
+    line(de ? 'Telefon' : 'Phone', num(landlordPhone));
+    line('E-Mail', num(landlordEmail));
+
+    y += 4;
+    heading(de ? 'Objekt' : 'Property');
+    line(de ? 'Anschrift' : 'Address', num(propertyAddress));
+    line(de ? 'Art' : 'Type', num(propertyType));
+    line(de ? 'Wohnfläche' : 'Living area', num(livingArea) + (livingArea ? ' m²' : ''));
+    line(de ? 'Zimmer' : 'Rooms', num(rooms));
+
+    y += 4;
+    heading(de ? 'Miete' : 'Rent');
+    line(de ? 'Kaltmiete (monatlich)' : 'Cold rent (monthly)', num(coldRent) + (coldRent ? ' €' : ''));
+    line(de ? 'Kalte Nebenkosten (monatlich)' : 'Cold operating costs (monthly)', num(coldOperating) + (coldOperating ? ' €' : ''));
+    line(de ? 'Heizkosten (monatlich)' : 'Heating (monthly)', num(heating) + (heating ? ' €' : ''));
+    line(de ? 'Warmmiete gesamt (monatlich)' : 'Total warm rent (monthly)', num(warmRent) + (warmRent ? ' €' : ''));
+    line(de ? 'Kaution' : 'Deposit', num(deposit) + (deposit ? ' €' : ''));
+    line(de ? 'Kaution in Raten' : 'Deposit in installments', num(depositInstallments));
+
+    y += 4;
+    heading(de ? 'Vertragsdaten' : 'Contract details');
+    line(de ? 'Mietbeginn' : 'Start date', num(startDate));
+    line(de ? 'Mietdauer' : 'Term', num(term));
+    line(de ? 'Kündigungsfrist' : 'Notice period', num(noticePeriod));
+
+    y += 4;
+    heading(de ? 'Mieter' : 'Tenant');
+    line('Name', num(tenantName));
+
+    if (notes.trim()) {
+      y += 4;
+      heading(de ? 'Anmerkungen' : 'Notes');
+      const lines = splitNotes(notes);
+      items.push({ kind: 'notes', lines, x: 20, y, size: 10, width: 170 });
+      y += lines.length * 5 + 4;
+    }
+
+    y += 6;
+    items.push({
+      kind: 'text',
+      text: de
+        ? 'Dieses Mietangebot ist unverbindlich und dient der Kostenprüfung durch das Jobcenter Karlsruhe.'
+        : 'This rental offer is non-binding and is intended for cost review by the Jobcenter Karlsruhe.',
+      x: 20,
+      y,
+      size: 9,
+    });
+
+    return items;
+  });
+
   // Build a base64url-encoded hash of the current form state
   function buildOfferHash(): string {
     const data = {
@@ -134,81 +216,14 @@
 
   function buildDoc(): jsPDF {
     const doc = new jsPDF();
-    const title = de ? 'Mietangebot (unverbindlich)' : 'Rental Offer (non-binding)';
-    doc.setFontSize(16);
-    doc.text(title, 20, 20);
-    doc.setFontSize(10);
-    let y = 32;
-    const line = (label: string, value: string) => {
-      doc.text(`${label}: ${value}`, 20, y);
-      y += 7;
-    };
-
-    doc.setFontSize(12);
-    doc.text(de ? 'Vermieter' : 'Landlord', 20, y);
-    y += 7;
-    doc.setFontSize(10);
-    line(de ? 'Name' : 'Name', num(landlordName));
-    line(de ? 'Anschrift' : 'Address', num(landlordAddress));
-    line(de ? 'Telefon' : 'Phone', num(landlordPhone));
-    line('E-Mail', num(landlordEmail));
-
-    y += 4;
-    doc.setFontSize(12);
-    doc.text(de ? 'Objekt' : 'Property', 20, y);
-    y += 7;
-    doc.setFontSize(10);
-    line(de ? 'Anschrift' : 'Address', num(propertyAddress));
-    line(de ? 'Art' : 'Type', num(propertyType));
-    line(de ? 'Wohnfläche' : 'Living area', num(livingArea) + (livingArea ? ' m²' : ''));
-    line(de ? 'Zimmer' : 'Rooms', num(rooms));
-
-    y += 4;
-    doc.setFontSize(12);
-    doc.text(de ? 'Miete' : 'Rent', 20, y);
-    y += 7;
-    doc.setFontSize(10);
-    line(de ? 'Kaltmiete (monatlich)' : 'Cold rent (monthly)', num(coldRent) + (coldRent ? ' €' : ''));
-    line(de ? 'Kalte Nebenkosten (monatlich)' : 'Cold operating costs (monthly)', num(coldOperating) + (coldOperating ? ' €' : ''));
-    line(de ? 'Heizkosten (monatlich)' : 'Heating (monthly)', num(heating) + (heating ? ' €' : ''));
-    line(de ? 'Warmmiete gesamt (monatlich)' : 'Total warm rent (monthly)', num(warmRent) + (warmRent ? ' €' : ''));
-    line(de ? 'Kaution' : 'Deposit', num(deposit) + (deposit ? ' €' : ''));
-    line(de ? 'Kaution in Raten' : 'Deposit in installments', num(depositInstallments));
-
-    y += 4;
-    doc.setFontSize(12);
-    doc.text(de ? 'Vertragsdaten' : 'Contract details', 20, y);
-    y += 7;
-    doc.setFontSize(10);
-    line(de ? 'Mietbeginn' : 'Start date', num(startDate));
-    line(de ? 'Mietdauer' : 'Term', num(term));
-    line(de ? 'Kündigungsfrist' : 'Notice period', num(noticePeriod));
-
-    y += 4;
-    doc.setFontSize(12);
-    doc.text(de ? 'Mieter' : 'Tenant', 20, y);
-    y += 7;
-    doc.setFontSize(10);
-    line(de ? 'Name' : 'Name', num(tenantName));
-
-    if (notes.trim()) {
-      y += 4;
-      doc.setFontSize(12);
-      doc.text(de ? 'Anmerkungen' : 'Notes', 20, y);
-      y += 7;
-      doc.setFontSize(10);
-      const lines = doc.splitTextToSize(notes, 170);
-      doc.text(lines, 20, y);
-      y += lines.length * 5 + 4;
+    for (const item of layout) {
+      doc.setFontSize(item.size);
+      if (item.kind === 'text') {
+        doc.text(item.text, item.x, item.y);
+      } else {
+        doc.text(item.lines, item.x, item.y);
+      }
     }
-
-    y += 6;
-    doc.setFontSize(9);
-    const disclaimer = de
-      ? 'Dieses Mietangebot ist unverbindlich und dient der Kostenprüfung durch das Jobcenter Karlsruhe.'
-      : 'This rental offer is non-binding and is intended for cost review by the Jobcenter Karlsruhe.';
-    doc.text(disclaimer, 20, y);
-
     return doc;
   }
 
@@ -365,65 +380,63 @@
     {/if}
   </form>
 
-  <!-- Live HTML preview (updates in real time, no iframe refresh) -->
-  <div class="sticky top-20 h-[calc(100vh-6rem)] max-w-2xl mx-auto">
+  <!-- Live A4 preview (updates in real time, matches the PDF layout) -->
+  <div class="sticky top-20 max-w-2xl mx-auto w-full">
     <h2 class="text-xl font-semibold mb-3">{de ? 'Vorschau' : 'Preview'}</h2>
-    <div class="bg-white rounded-xl p-6 shadow-md overflow-y-auto h-full"
-      style="color: #1f2937">
-      <h3 class="text-lg font-bold mb-4">{de ? 'Mietangebot (unverbindlich)' : 'Rental Offer (non-binding)'}</h3>
-
-      <div class="space-y-4 text-sm">
-        <div>
-          <h4 class="font-semibold text-base mb-1">{de ? 'Vermieter' : 'Landlord'}</h4>
-          <p>{de ? 'Name' : 'Name'}: {num(landlordName)}</p>
-          <p>{de ? 'Anschrift' : 'Address'}: {num(landlordAddress)}</p>
-          <p>{de ? 'Telefon' : 'Phone'}: {num(landlordPhone)}</p>
-          <p>E-Mail: {num(landlordEmail)}</p>
+    <div class="a4-scroll">
+      <div class="a4-viewport">
+        <div class="a4-sheet">
+          {#each layout as item}
+            {#if item.kind === 'text'}
+              <div
+                class="a4-text"
+                style="left:{(item.x / 210) * 100}%;top:{((item.y - item.size * 0.352778 * 0.756) / 297) * 100}%;font-size:{item.size / 10}em"
+              >{item.text}</div>
+            {:else}
+              <div
+                class="a4-notes"
+                style="left:{(item.x / 210) * 100}%;top:{((item.y - item.size * 0.352778 * 0.756) / 297) * 100}%;width:{(item.width / 210) * 100}%;font-size:{item.size / 10}em"
+              >{item.lines.join('\n')}</div>
+            {/if}
+          {/each}
         </div>
-
-        <div>
-          <h4 class="font-semibold text-base mb-1">{de ? 'Objekt' : 'Property'}</h4>
-          <p>{de ? 'Anschrift' : 'Address'}: {num(propertyAddress)}</p>
-          <p>{de ? 'Art' : 'Type'}: {num(propertyType)}</p>
-          <p>{de ? 'Wohnfläche' : 'Living area'}: {num(livingArea)}{livingArea ? ' m²' : ''}</p>
-          <p>{de ? 'Zimmer' : 'Rooms'}: {num(rooms)}</p>
-        </div>
-
-        <div>
-          <h4 class="font-semibold text-base mb-1">{de ? 'Miete' : 'Rent'}</h4>
-          <p>{de ? 'Kaltmiete (monatlich)' : 'Cold rent (monthly)'}: {num(coldRent)}{coldRent ? ' €' : ''}</p>
-          <p>{de ? 'Kalte Nebenkosten (monatlich)' : 'Cold operating costs (monthly)'}: {num(coldOperating)}{coldOperating ? ' €' : ''}</p>
-          <p>{de ? 'Heizkosten (monatlich)' : 'Heating (monthly)'}: {num(heating)}{heating ? ' €' : ''}</p>
-          <p>{de ? 'Warmmiete gesamt (monatlich)' : 'Total warm rent (monthly)'}: {num(warmRent)}{warmRent ? ' €' : ''}</p>
-          <p>{de ? 'Kaution' : 'Deposit'}: {num(deposit)}{deposit ? ' €' : ''}</p>
-          <p>{de ? 'Kaution in Raten' : 'Deposit in installments'}: {num(depositInstallments)}</p>
-        </div>
-
-        <div>
-          <h4 class="font-semibold text-base mb-1">{de ? 'Vertragsdaten' : 'Contract details'}</h4>
-          <p>{de ? 'Mietbeginn' : 'Start date'}: {num(startDate)}</p>
-          <p>{de ? 'Mietdauer' : 'Term'}: {num(term)}</p>
-          <p>{de ? 'Kündigungsfrist' : 'Notice period'}: {num(noticePeriod)}</p>
-        </div>
-
-        <div>
-          <h4 class="font-semibold text-base mb-1">{de ? 'Mieter' : 'Tenant'}</h4>
-          <p>{de ? 'Name' : 'Name'}: {num(tenantName)}</p>
-        </div>
-
-        {#if notes.trim()}
-          <div>
-            <h4 class="font-semibold text-base mb-1">{de ? 'Anmerkungen' : 'Notes'}</h4>
-            <p class="whitespace-pre-wrap">{notes}</p>
-          </div>
-        {/if}
-
-        <p class="text-xs text-gray-500 mt-4">
-          {de
-            ? 'Dieses Mietangebot ist unverbindlich und dient der Kostenprüfung durch das Jobcenter Karlsruhe.'
-            : 'This rental offer is non-binding and is intended for cost review by the Jobcenter Karlsruhe.'}
-        </p>
       </div>
     </div>
   </div>
 </div>
+
+<style>
+  .a4-scroll {
+    max-height: calc(100vh - 8rem);
+    overflow-y: auto;
+    border-radius: 0.75rem;
+    background: #e5e7eb;
+    padding: 0.75rem;
+  }
+  .a4-viewport {
+    container-type: inline-size;
+    width: 100%;
+  }
+  .a4-sheet {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 210 / 297;
+    background: #fff;
+    color: #1f2937;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+    overflow: hidden;
+    font-family: Helvetica, Arial, sans-serif;
+    /* 10 pt on a 210 mm wide page, relative to the container width */
+    font-size: 1.68cqw;
+  }
+  .a4-text,
+  .a4-notes {
+    position: absolute;
+    line-height: 1;
+    white-space: pre;
+  }
+  .a4-notes {
+    white-space: pre-wrap;
+    line-height: 1.15;
+  }
+</style>
