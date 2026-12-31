@@ -13,10 +13,17 @@
   let propertyType = $state('');
   let livingArea = $state('');
   let rooms = $state('');
+  let yearBuilt = $state('');
   let coldRent = $state('');
   let coldOperating = $state('');
   let heating = $state('');
+  let heatingType = $state('');
+  let hotWater = $state('');
+  let heatingPayment = $state('');
   let warmRent = $state('');
+  let parkingCost = $state('');
+  let furnitureCost = $state('');
+  let stepRent = $state('');
   let deposit = $state('');
   let depositInstallments = $state('');
   let startDate = $state('');
@@ -68,10 +75,17 @@
         propertyType = parsed.propertyType || '';
         livingArea = parsed.livingArea || '';
         rooms = parsed.rooms || '';
+        yearBuilt = parsed.yearBuilt || '';
         coldRent = parsed.coldRent || '';
         coldOperating = parsed.coldOperating || '';
         heating = parsed.heating || '';
+        heatingType = parsed.heatingType || '';
+        hotWater = parsed.hotWater || '';
+        heatingPayment = parsed.heatingPayment || '';
         warmRent = parsed.warmRent || '';
+        parkingCost = parsed.parkingCost || '';
+        furnitureCost = parsed.furnitureCost || '';
+        stepRent = parsed.stepRent || '';
         deposit = parsed.deposit || '';
         depositInstallments = parsed.depositInstallments || '';
         startDate = parsed.startDate || '';
@@ -113,6 +127,11 @@
       items.push({ kind: 'text', text: `${label}: ${value}`, x: 20, y, size: 10 });
       y += 7;
     };
+    const pair = (l1: string, v1: string, l2: string, v2: string) => {
+      items.push({ kind: 'text', text: `${l1}: ${v1}`, x: 20, y, size: 10 });
+      items.push({ kind: 'text', text: `${l2}: ${v2}`, x: 115, y, size: 10 });
+      y += 7;
+    };
     const heading = (text: string) => {
       items.push({ kind: 'text', text, x: 20, y, size: 12 });
       y += 7;
@@ -129,13 +148,16 @@
     line(de ? 'Anschrift' : 'Address', num(propertyAddress));
     line(de ? 'Art' : 'Type', num(propertyType));
     line(de ? 'Wohnfläche' : 'Living area', num(livingArea) + (livingArea ? ' m²' : ''));
-    line(de ? 'Zimmer' : 'Rooms', num(rooms));
+    pair(de ? 'Zimmer' : 'Rooms', num(rooms), de ? 'Baujahr' : 'Year built', num(yearBuilt));
 
     y += 4;
     heading(de ? 'Miete' : 'Rent');
     line(de ? 'Kaltmiete (monatlich)' : 'Cold rent (monthly)', num(coldRent) + (coldRent ? ' €' : ''));
     line(de ? 'Kalte Nebenkosten (monatlich)' : 'Cold operating costs (monthly)', num(coldOperating) + (coldOperating ? ' €' : ''));
     line(de ? 'Heizkosten (monatlich)' : 'Heating (monthly)', num(heating) + (heating ? ' €' : ''));
+    pair(de ? 'Heizungsart' : 'Heating type', num(heatingType), de ? 'Warmwasser' : 'Hot water', num(hotWater));
+    pair(de ? 'Heizkosten-Zahlung' : 'Heating paid to', num(heatingPayment), de ? 'Garage/Stellplatz' : 'Parking', num(parkingCost) + (parkingCost ? ' €' : ''));
+    pair(de ? 'Möblierung (€)' : 'Furniture (€)', num(furnitureCost), de ? 'Staffelmiete' : 'Step rent', num(stepRent));
     line(de ? 'Warmmiete gesamt (monatlich)' : 'Total warm rent (monthly)', num(warmRent) + (warmRent ? ' €' : ''));
     line(de ? 'Kaution' : 'Deposit', num(deposit) + (deposit ? ' €' : ''));
     line(de ? 'Kaution in Raten' : 'Deposit in installments', num(depositInstallments));
@@ -183,10 +205,17 @@
       propertyType,
       livingArea,
       rooms,
+      yearBuilt,
       coldRent,
       coldOperating,
       heating,
+      heatingType,
+      hotWater,
+      heatingPayment,
       warmRent,
+      parkingCost,
+      furnitureCost,
+      stepRent,
       deposit,
       depositInstallments,
       startDate,
@@ -285,6 +314,10 @@
           <label class="mb-1 block text-sm text-[var(--muted)]">{de ? 'Zimmer' : 'Rooms'}</label>
           <input bind:value={rooms} type="text" class="w-full rounded-lg border border-[var(--line)] bg-[var(--bg)] px-3 py-2" />
         </div>
+        <div>
+          <label class="mb-1 block text-sm text-[var(--muted)]">{de ? 'Baujahr' : 'Year built'}</label>
+          <input bind:value={yearBuilt} type="text" placeholder="z. B. 1990" class="w-full rounded-lg border border-[var(--line)] bg-[var(--bg)] px-3 py-2" />
+        </div>
       </div>
     </section>
 
@@ -304,8 +337,32 @@
           <input bind:value={heating} type="text" class="w-full rounded-lg border border-[var(--line)] bg-[var(--bg)] px-3 py-2" />
         </div>
         <div>
+          <label class="mb-1 block text-sm text-[var(--muted)]">{de ? 'Heizungsart' : 'Heating type'}</label>
+          <input bind:value={heatingType} type="text" placeholder="z. B. Gas, Fernwärme, Wärmepumpe" class="w-full rounded-lg border border-[var(--line)] bg-[var(--bg)] px-3 py-2" />
+        </div>
+        <div>
+          <label class="mb-1 block text-sm text-[var(--muted)]">{de ? 'Warmwasserbereitung' : 'Hot water'}</label>
+          <input bind:value={hotWater} type="text" placeholder="z. B. zentral, dezentral" class="w-full rounded-lg border border-[var(--line)] bg-[var(--bg)] px-3 py-2" />
+        </div>
+        <div>
+          <label class="mb-1 block text-sm text-[var(--muted)]">{de ? 'Zahlungsweg Heizkosten' : 'Heating paid to'}</label>
+          <input bind:value={heatingPayment} type="text" placeholder="z. B. über Vermieter, direkt an Versorger" class="w-full rounded-lg border border-[var(--line)] bg-[var(--bg)] px-3 py-2" />
+        </div>
+        <div>
           <label class="mb-1 block text-sm text-[var(--muted)]">{de ? 'Warmmiete gesamt (€/Monat)' : 'Total warm rent (€/month)'}</label>
           <input bind:value={warmRent} type="text" class="w-full rounded-lg border border-[var(--line)] bg-[var(--bg)] px-3 py-2" />
+        </div>
+        <div>
+          <label class="mb-1 block text-sm text-[var(--muted)]">{de ? 'Garage/Stellplatz (€/Monat)' : 'Garage/parking space (€/month)'}</label>
+          <input bind:value={parkingCost} type="text" class="w-full rounded-lg border border-[var(--line)] bg-[var(--bg)] px-3 py-2" />
+        </div>
+        <div>
+          <label class="mb-1 block text-sm text-[var(--muted)]">{de ? 'Möblierung (€, einmalig oder monatlich)' : 'Furniture (€, one-time or monthly)'}</label>
+          <input bind:value={furnitureCost} type="text" placeholder="z. B. 600 einmalig" class="w-full rounded-lg border border-[var(--line)] bg-[var(--bg)] px-3 py-2" />
+        </div>
+        <div>
+          <label class="mb-1 block text-sm text-[var(--muted)]">{de ? 'Staffelmiete' : 'Step rent'}</label>
+          <input bind:value={stepRent} type="text" placeholder="z. B. nein; +20 €/Jahr" class="w-full rounded-lg border border-[var(--line)] bg-[var(--bg)] px-3 py-2" />
         </div>
         <div>
           <label class="mb-1 block text-sm text-[var(--muted)]">{de ? 'Kaution (€)' : 'Deposit (€)'}</label>
