@@ -20,7 +20,7 @@
   let deposit = $state('');
   let depositInstallments = $state('');
   let startDate = $state('');
-  let term = $state('unbefristet');
+  let term = $state('');
   let noticePeriod = $state('');
   let tenantName = $state('Michael Banucu');
   let notes = $state('');
@@ -75,7 +75,7 @@
         deposit = parsed.deposit || '';
         depositInstallments = parsed.depositInstallments || '';
         startDate = parsed.startDate || '';
-        term = parsed.term || 'unbefristet';
+        term = parsed.term || '';
         noticePeriod = parsed.noticePeriod || '';
         tenantName = parsed.tenantName || 'Michael Banucu';
         notes = parsed.notes || '';
@@ -328,6 +328,7 @@
         <div>
           <label class="mb-1 block text-sm text-[var(--muted)]">{de ? 'Mietdauer' : 'Term'}</label>
           <select bind:value={term} class="w-full rounded-lg border border-[var(--line)] bg-[var(--bg)] px-3 py-2">
+            <option value="">{de ? 'Bitte wählen' : 'Select'}</option>
             <option value="unbefristet">{de ? 'Unbefristet' : 'Indefinite'}</option>
             <option value="befristet">{de ? 'Befristet' : 'Fixed term'}</option>
           </select>
