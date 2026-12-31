@@ -21,6 +21,7 @@
   let hotWater = $state('');
   let heatingPayment = $state('');
   let warmRent = $state('');
+  let flatRate = $state(false);
   let parkingCost = $state('');
   let furnitureCost = $state('');
   let stepRent = $state('');
@@ -49,7 +50,9 @@
       .replace(/=+$/, '');
   }
   function base64urlDecode(str: string): string {
-    let s = str.replace(/-/g, '+').replace(/_/g, '/');
+    // Accept both padded and unpadded input; strip any existing padding
+    // before re-padding so trailing "=" in the URL hash does not break decoding.
+    let s = str.replace(/-/g, '+').replace(/_/g, '/').replace(/=+$/, '');
     while (s.length % 4) s += '=';
     const binary = atob(s);
     const bytes = new Uint8Array(binary.length);
@@ -62,7 +65,9 @@
   $effect(() => {
     if (offerLoaded) return;
     if (typeof window === 'undefined') return;
-    const match = window.location.hash.match(/^#offer=([a-zA-Z0-9_\-]+)$/);
+    // Accept the full base64 / base64url alphabet (including padding) so that
+    // offer links carrying trailing "=" (or standard base64 chars) still decode.
+    const match = window.location.hash.match(/^#offer=(.+)$/);
     if (match) {
       try {
         const raw = base64urlDecode(match[1]);
@@ -83,6 +88,7 @@
         hotWater = parsed.hotWater || '';
         heatingPayment = parsed.heatingPayment || '';
         warmRent = parsed.warmRent || '';
+        flatRate = parsed.flatRate === true;
         parkingCost = parsed.parkingCost || '';
         furnitureCost = parsed.furnitureCost || '';
         stepRent = parsed.stepRent || '';
@@ -159,6 +165,9 @@
     pair(de ? 'Heizkosten-Zahlung' : 'Heating paid to', num(heatingPayment), de ? 'Garage/Stellplatz' : 'Parking', num(parkingCost) + (parkingCost ? ' €' : ''));
     pair(de ? 'Möblierung (€)' : 'Furniture (€)', num(furnitureCost), de ? 'Staffelmiete' : 'Step rent', num(stepRent));
     line(de ? 'Warmmiete gesamt (monatlich)' : 'Total warm rent (monthly)', num(warmRent) + (warmRent ? ' €' : ''));
+    if (flatRate) {
+      line(de ? 'Mietmodell' : 'Rent model', de ? 'Pauschalmiete (alle Kosten inklusive)' : 'Flat rate (all costs included)');
+    }
     line(de ? 'Kaution' : 'Deposit', num(deposit) + (deposit ? ' €' : ''));
     line(de ? 'Kaution in Raten' : 'Deposit in installments', num(depositInstallments));
 
@@ -213,6 +222,7 @@
       hotWater,
       heatingPayment,
       warmRent,
+      flatRate,
       parkingCost,
       furnitureCost,
       stepRent,
@@ -351,6 +361,10 @@
         <div>
           <label class="mb-1 block text-sm text-[var(--muted)]">{de ? 'Warmmiete gesamt (€/Monat)' : 'Total warm rent (€/month)'}</label>
           <input bind:value={warmRent} type="text" class="w-full rounded-lg border border-[var(--line)] bg-[var(--bg)] px-3 py-2" />
+        </div>
+        <div class="col-span-2 flex items-center gap-2">
+          <input bind:checked={flatRate} type="checkbox" id="flatRate" class="h-4 w-4" />
+          <label for="flatRate" class="text-sm text-[var(--muted)]">{de ? 'Pauschalmiete (Flatrate / All-in): alle Kosten in einem Betrag' : 'Flat rate (all-in): all costs in one amount'}</label>
         </div>
         <div>
           <label class="mb-1 block text-sm text-[var(--muted)]">{de ? 'Garage/Stellplatz (€/Monat)' : 'Garage/parking space (€/month)'}</label>
